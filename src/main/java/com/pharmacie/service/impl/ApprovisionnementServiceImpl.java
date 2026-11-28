@@ -95,11 +95,17 @@ public class ApprovisionnementServiceImpl implements ApprovisionnementService {
 
             String numeroLotNormalise = ligne.getNumeroLot().trim();
 
+            // Récupère l'ensemble des numéros déjà rencontrés pour ce produit.
+// Si le produit n'est pas encore dans la map, crée un ensemble vide
+// et l'associe à son identifiant.
             Set<String> numerosDuProduit = numerosParProduit.computeIfAbsent(
                     ligne.getProduitId(),
                     id -> new HashSet<>()
             );
 
+// Ajoute le numéro du lot à l'ensemble.
+// Set.add() renvoie false si ce numéro était déjà présent
+// pour ce produit : cela signale un doublon dans le formulaire.
             if (!numerosDuProduit.add(numeroLotNormalise)) {
                 throw new DonneeInvalideException();
             }
