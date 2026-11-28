@@ -1,7 +1,7 @@
-﻿# Compiled class file
+﻿# ====================================
+# Compiled class file / Maven build files
+# ====================================
 *.class
-
-# Maven
 target/
 pom.xml.tag
 pom.xml.releaseBackup
@@ -13,7 +13,9 @@ buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
 
-# Package Files
+# ====================================
+# Package files
+# ====================================
 *.jar
 *.war
 *.ear
@@ -21,14 +23,59 @@ buildNumber.properties
 *.tar.gz
 *.rar
 
-# IDEs (VS Code, IntelliJ, Eclipse)
+# ====================================
+# IntelliJ IDEA
+# ====================================
 .idea/
 *.iml
-.vscode/
-.classpath
-.project
-.settings/
+*.iws
+*.ipr
+out/
 
-# OS generated files
+# ====================================
+# VS Code
+# ====================================
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# ====================================
+# Eclipse / Java tools
+# ====================================
+.metadata/
+bin/
+
+# ====================================
+# Operating system files
+# ====================================
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ====================================
+# Temporary files
+# ====================================
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# ====================================
+# SQLite local databases
+# ====================================
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ====================================
+# Local configuration and secrets
+# ====================================
+.env
+.env.*
+!.env.example

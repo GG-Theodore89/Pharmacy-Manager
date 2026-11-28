@@ -83,6 +83,7 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
+    //annulation dune vente a verifier?
     public void restituer(Vente v) {
         if (v == null) {
             return;
