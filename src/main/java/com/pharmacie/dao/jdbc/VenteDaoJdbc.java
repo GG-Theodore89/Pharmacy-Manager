@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public class VenteDAOImpl implements VenteDAO {
 
     //objectif de la fonction : on veut enregistrer une vente dans la tab;e VENTE de la bdd
-    //elle doit prendre un objet Vente contenant ces informations et les enregistrer dans la bdd 
+    //elle doit prendre un objet Vente contenant ces informations et les enregistrer dans la bdd , et retourne son identifiant !!
     @Override
     public int ajouter(Vente vente) {
         //je prepare la requete SQL en java 
@@ -91,6 +91,7 @@ public class VenteDAOImpl implements VenteDAO {
         return null;
     }
 
+//----------------------------------------------------------------------------------------------------------------------------------
 // Pour une méthode DAO qui exécute une requête SQL, on suit généralement ces étapes :
 //1. Préparer la requête SQL dans une variable sql.
 //2. Ouvrir la connexion à la base de données avec Connection.
@@ -101,6 +102,7 @@ public class VenteDAOImpl implements VenteDAO {
 //   - executeUpdate() pour INSERT, UPDATE et DELETE.
 //6. Traiter le résultat si nécessaire (ResultSet pour un SELECT).
 //7. Gérer les erreurs avec catch.
+//-----------------------------------------------------------------------------------------------------------------------------------
 
 
 }
