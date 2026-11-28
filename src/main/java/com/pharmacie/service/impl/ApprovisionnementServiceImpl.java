@@ -48,49 +48,50 @@ public class ApprovisionnementServiceImpl implements ApprovisionnementService {
 
     private void validerFormulaire(ApproForm form, int userId) {
         if (userId <= 0) {
-            throw new DonneeInvalideException();
+            throw new DonneeInvalideException("L’identifiant de l’utilisateur doit être positif.");
         }
 
         if (form == null) {
-            throw new DonneeInvalideException();
+            throw new DonneeInvalideException("Le formulaire d’approvisionnement est obligatoire.");
         }
 
         if (form.getDateReception() == null) {
-            throw new DonneeInvalideException();
+            throw new DonneeInvalideException("La date de réception est obligatoire.");
         }
 
         Integer fournisseurId = form.getFournisseurId();
         if (fournisseurId != null && fournisseurId <= 0) {
-            throw new DonneeInvalideException();
+            throw new DonneeInvalideException("L’identifiant du fournisseur doit être positif.");
         }
 
         if (form.getLignes() == null || form.getLignes().isEmpty()) {
-            throw new DonneeInvalideException();
+            throw new DonneeInvalideException("L’approvisionnement doit contenir au moins une ligne.");
         }
 
         Map<Integer, Set<String>> numerosParProduit = new HashMap<>();
 
         for (LigneApproForm ligne : form.getLignes()) {
             if (ligne == null) {
-                throw new DonneeInvalideException();
+                throw new DonneeInvalideException("Une ligne d’approvisionnement ne peut pas être vide.");
             }
 
             if (ligne.getProduitId() <= 0) {
-                throw new DonneeInvalideException();
+                throw new DonneeInvalideException("L’identifiant du produit doit être positif.");
             }
 
             if (ligne.getNumeroLot() == null
                     || ligne.getNumeroLot().trim().isEmpty()) {
-                throw new DonneeInvalideException();
+                throw new DonneeInvalideException("Le numéro de lot est obligatoire.");
             }
 
             if (ligne.getQuantiteRecue() <= 0) {
-                throw new DonneeInvalideException();
+                throw new DonneeInvalideException("La quantité reçue doit être strictement positive.");
             }
 
             if (ligne.getDatePeremption() == null
                     || ligne.getDatePeremption().isBefore(form.getDateReception())) {
-                throw new DonneeInvalideException();
+                throw new DonneeInvalideException(
+                        "La date de péremption est obligatoire et doit être égale ou postérieure à la date de réception.");
             }
 
             String numeroLotNormalise = ligne.getNumeroLot().trim();
@@ -107,7 +108,7 @@ public class ApprovisionnementServiceImpl implements ApprovisionnementService {
 // Set.add() renvoie false si ce numéro était déjà présent
 // pour ce produit : cela signale un doublon dans le formulaire.
             if (!numerosDuProduit.add(numeroLotNormalise)) {
-                throw new DonneeInvalideException();
+                throw new DonneeInvalideException("Un même numéro de lot apparaît plusieurs fois pour ce produit.");
             }
         }
     }

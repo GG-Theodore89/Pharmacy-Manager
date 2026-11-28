@@ -1,34 +1,37 @@
 package com.pharmacie.model;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.ArrayList;
 
 public class LigneVente {
 
     private int id;
-    private int vente_id;
-    private int produit_id; 
+    private int venteId;
+    private int produitId; 
 
     // Informations historiques du produit
-    //private String nom;
+    private String nomProduit;
 
     private int quantite; //prix unitaire applique au moment de la vente , pour ne pas affectees les anciennes ventres par les modifs du prix 
-    private BigDecimal prix_unitaire_cents;
+    private BigDecimal prixUnitaire;
+    private final List<VenteLot> venteLots = new ArrayList<>();
 
     // Constructeur vide utile notamment lors de la recuperation depuis la BDD
     public LigneVente() {
     }
 
     // Constructeur avec les informations principales
-    public LigneVente(int vente_id, int produit_id,int quantite, Integer prix_unitaire_cents) {
-        this.vente_id = vente_id;
-        this.produit_id = produit_id;
+    public LigneVente(int venteId, int produitId,int quantite, BigDecimal prixUnitaire) {
+        this.venteId = venteId;
+        this.produitId = produitId;
         this.quantite = quantite;
-        this.prix_unitaire_cents = prix_unitaire_cents;
+        this.prixUnitaire = prixUnitaire;
     }
     //le sous total est calcule a partir de la quantite et du prix unitaire , pas necessaire de stocker comme attribut 
     
     // Calcul du sous-total
-    public long getSousTotal() {
+    public BigDecimal getSousTotal() {
         return prixUnitaire.multiply(BigDecimal.valueOf(quantite));
     }
 
@@ -79,5 +82,9 @@ public class LigneVente {
 
     public void setPrixUnitaire(BigDecimal prixUnitaire) {
         this.prixUnitaire = prixUnitaire;
+    }
+
+    public List<VenteLot> getVenteLots() {
+        return venteLots;
     }
 }

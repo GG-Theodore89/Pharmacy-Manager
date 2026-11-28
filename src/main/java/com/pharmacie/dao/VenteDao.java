@@ -4,7 +4,7 @@ import com.pharmacie.model.Vente;
 import java.util.List;
 import java.time.LocalDate;
 
-public interface VenteDAO {
+public interface VenteDao {
 
     // Enregistrer une nouvelle vente dans la bdd
     int ajouter(Vente vente);

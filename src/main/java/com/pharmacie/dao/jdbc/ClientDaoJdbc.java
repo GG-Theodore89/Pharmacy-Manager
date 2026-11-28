@@ -5,14 +5,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.pharmacie.config.DatabaseConnection;
 import com.pharmacie.dao.*;
 import com.pharmacie.model.Client;
-import com.pharmacie.model.StatutVente;
 import com.pharmacie.model.Vente;
 
 public class ClientDaoJdbc implements ClientDao {
@@ -273,9 +271,9 @@ public class ClientDaoJdbc implements ClientDao {
 
             // Préparer la requête SQL pour récupérer les ventes associées au client
             PreparedStatement ps = connection.prepareStatement(
-                "SELECT * " +
+                "SELECT Vente.* " +
                 "FROM Vente " +
-                "INNER JOIN Client ON Vente.clientId = Client.id " +
+                "INNER JOIN Client ON Vente.client_id = Client.id " +
                 "WHERE Client.id = ?"
             )
         ) {
@@ -289,25 +287,8 @@ public class ClientDaoJdbc implements ClientDao {
                 // Parcourir les ventes récupérées depuis la base de données
                 while (rs.next()) {
 
-                    // Initialiser la date d'annulation à null
-                    LocalDateTime dateAnnulation = null;
-
-                    // Vérifier si une date d'annulation existe avant de la convertir
-                    if (rs.getString("dateAnnulation") != null) {
-                        dateAnnulation = LocalDateTime.parse(
-                            rs.getString("dateAnnulation")
-                        );
-                    }
-
                     // Créer un objet Vente à partir des données récupérées
-                    Vente current_VenteClient = new Vente(
-                        rs.getInt("id"),
-                        LocalDateTime.parse(rs.getString("dateVente")),
-                        rs.getBigDecimal("montantTotal"),
-                        StatutVente.valueOf(rs.getString("statutVente")),
-                        dateAnnulation,
-                        rs.getString("motifAnnulation")
-                    );
+                    Vente current_VenteClient = VenteDaoJdbc.lireVente(rs);
 
                     // Ajouter la vente à la liste de l'historique
                     current_List.add(current_VenteClient);

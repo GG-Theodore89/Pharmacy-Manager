@@ -42,6 +42,6 @@ public class Ticket {
     }
 
     public void setVenteId(int vente_id) {
-        this.vente_idd = vente_id;
+        this.vente_id = vente_id;
     }
 }

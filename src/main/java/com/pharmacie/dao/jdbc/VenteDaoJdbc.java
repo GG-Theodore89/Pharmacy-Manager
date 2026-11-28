@@ -1,16 +1,27 @@
-package com.pharmacie.dao.impl;
+package com.pharmacie.dao.jdbc;
 
-import com.pharmacie.dao.VenteDAO;
+import com.pharmacie.config.DatabaseConnection;
+import com.pharmacie.dao.VenteDao;
+import com.pharmacie.model.StatutVente;
 import com.pharmacie.model.Vente;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-public class VenteDAOImpl implements VenteDAO {
+public class VenteDaoJdbc implements VenteDao {
+
+    private final DatabaseConnection databaseConnection;
+
+    public VenteDaoJdbc(DatabaseConnection databaseConnection) {
+        this.databaseConnection = databaseConnection;
+    }
 
     //objectif de la fonction : on veut enregistrer une vente dans la tab;e VENTE de la bdd
     //elle doit prendre un objet Vente contenant ces informations et les enregistrer dans la bdd , et retourne son identifiant !!
@@ -20,17 +31,20 @@ public class VenteDAOImpl implements VenteDAO {
         //on stocke la requete dans une variable 
         String sql="INSERT INTO VENTE " +"(date_vente,montant_total_cents,statut,utilisateur_id,client_id)" + "VALUES (?,?,?,?,?)";
 
-        try(Connection conn = DBConnection.getConnection(); //on recupere une connexion a la bdd, pour communiquer a la bdd
+        try(Connection conn = databaseConnection.getConnection(); //on recupere une connexion a la bdd, pour communiquer a la bdd
         PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)){ //on  demande a java de preparer notre requete sql , on va remplacer les ? par les vrai valeur
+        if (conn.getAutoCommit()) {
+            throw new UnsupportedOperationException("L'enregistrement d'une vente exige une transaction partagée avec le stock.");
+        }
         //pour leur attribuer des valeurs on utilise les methodes set et preparedstatement
-        stmt.setTimestamp(1, java.sql.Timestamp.valueOf(vente.getDateVente())); //stmt : notre requete preparee , setInt : on affecte une valeur entiere , 2: le deuxieme ? de la requete , vente.getMontangttotalcents() : on recupere le montant depuis notre objet vente 
-        stmt.setInt(2, vente.getMontantTotalCents());
-        stmt.setInt(3, vente.getStatut().ordinal()); // ordinal transforme la position de l element dans l enum en entier 
-        stmt.setInt(4, vente.getUtilisateur_id());
+        stmt.setString(1, vente.getDateVente().toString()); // date stockée en texte ISO-8601
+        stmt.setInt(2, vente.getMontantTotal().movePointRight(2).intValueExact());
+        stmt.setString(3, vente.getStatut().name()); // le statut est stocké en texte
+        stmt.setInt(4, vente.getUtilisateurId());
 
         //dans notre app une vente peut etre realisee sans enregistrer de client , donc si il existe on utilise setInt , sinon on utilise setNull pour enregistrer une requete NULL
-        if (vente.getClient_id() != null) {
-            stmt.setInt(5, vente.getClient_id());
+        if (vente.getClientId() != null) {
+            stmt.setInt(5, vente.getClientId());
         } else {
             stmt.setNull(5, java.sql.Types.INTEGER);
         }
@@ -57,7 +71,7 @@ public class VenteDAOImpl implements VenteDAO {
 
         String sql = "SELECT * FROM VENTE WHERE id = ?";
 
-        try (Connection conn = DBConnection.getConnection();
+        try (Connection conn = databaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             //transmettre l identifiant recherche
@@ -68,19 +82,7 @@ public class VenteDAOImpl implements VenteDAO {
 
                 //verifie si la vente existe
                 if (rs.next()) {
-
-                    //recuperer les donnees depuis la BDD
-                    int id = rs.getInt("id");
-                    LocalDateTime date_vente = rs.getTimestamp("date_vente").toLocalDateTime();
-                    int montant_total_cents = rs.getInt("montant_total_cents");
-                    StatutVente statut = StatutVente.values()[rs.getInt("statut")];
-                    int utilisateur_id = rs.getInt("utilisateur_id");
-                    int clientValeur = rs.getInt("client_id");
-                    Integer client_id = rs.wasNull() ? null : clientValeur;
-
-                    //construire et retourner l objet Vente
-                    Vente vente = new Vente(id, date_vente, montant_total_cents, statut, utilisateur_id, client_id);
-                    return vente;
+                    return lireVente(rs);
                 }
             }
 
@@ -89,6 +91,56 @@ public class VenteDAOImpl implements VenteDAO {
         }
 
         return null;
+    }
+
+    @Override
+    public List<Vente> rechercher(Integer vente_id, String client_nom,
+                                 LocalDate dateDebut, LocalDate dateFin) {
+        String sql = """
+                SELECT v.* FROM vente v
+                LEFT JOIN client c ON v.client_id = c.id
+                WHERE (?1 IS NULL OR v.id = ?1)
+                  AND (?2 IS NULL OR c.nom LIKE ?2)
+                  AND (?3 IS NULL OR substr(v.date_vente, 1, 10) >= ?3)
+                  AND (?4 IS NULL OR substr(v.date_vente, 1, 10) <= ?4)
+                ORDER BY v.date_vente DESC, v.id DESC
+                """;
+        List<Vente> ventes = new ArrayList<>();
+        try (Connection conn = databaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setObject(1, vente_id);
+            stmt.setString(2, client_nom == null || client_nom.isBlank() ? null : "%" + client_nom + "%");
+            stmt.setString(3, dateDebut == null ? null : dateDebut.toString());
+            stmt.setString(4, dateFin == null ? null : dateFin.toString());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    ventes.add(lireVente(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de la recherche des ventes", e);
+        }
+        return ventes;
+    }
+
+    // Construire l'objet Vente à partir des données récupérées depuis la BDD.
+    static Vente lireVente(ResultSet rs) throws SQLException {
+        int clientValeur = rs.getInt("client_id");
+        Integer client_id = rs.wasNull() ? null : clientValeur;
+        Vente vente = new Vente(
+                LocalDateTime.parse(rs.getString("date_vente")),
+                BigDecimal.valueOf(rs.getLong("montant_total_cents"), 2),
+                rs.getInt("utilisateur_id"), client_id);
+        vente.setId(rs.getInt("id"));
+        vente.setStatut(StatutVente.valueOf(rs.getString("statut")));
+        int annulePar = rs.getInt("annule_par_id");
+        vente.setAnnuleParId(rs.wasNull() ? null : annulePar);
+        String dateAnnulation = rs.getString("date_annulation");
+        if (dateAnnulation != null) {
+            vente.setDateAnnulation(LocalDateTime.parse(dateAnnulation));
+        }
+        vente.setMotifAnnulation(rs.getString("motif_annulation"));
+        return vente;
     }
 
 //----------------------------------------------------------------------------------------------------------------------------------

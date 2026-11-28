@@ -1,23 +1,24 @@
-```java
 package com.pharmacie.model;
+
+import java.math.BigDecimal;
 
 public class LignePanier {
 
     private int produit_id; // Identifiant du produit sélectionné
     private String nom; // Nom du produit affiché dans le panier
     private int quantite; // Quantité souhaitée
-    private int prix_unitaire_cents; // Prix unitaire au moment de la préparation de la vente
+    private BigDecimal prixUnitaire; // Prix unitaire au moment de la préparation de la vente
 
-    public LignePanier(int produit_id, String nom, int quantite, int prix_unitaire_cents) {
+    public LignePanier(int produit_id, String nom, int quantite, BigDecimal prixUnitaire) {
         this.produit_id = produit_id;
         this.nom = nom;
         this.quantite = quantite;
-        this.prix_unitaire_cents = prix_unitaire_cents;
+        this.prixUnitaire = prixUnitaire;
     }
 
     // Calcul du sous-total de la ligne
-    public int getSousTotalCents() {
-        return quantite * prix_unitaire_cents;
+    public BigDecimal getSousTotal() {
+        return prixUnitaire.multiply(BigDecimal.valueOf(quantite));
     }
 
     // Getters et Setters
@@ -37,8 +38,7 @@ public class LignePanier {
         this.quantite = quantite;
     }
 
-    public int getPrixUnitaireCents() {
-        return prix_unitaire_cents;
+    public BigDecimal getPrixUnitaire() {
+        return prixUnitaire;
     }
 }
-```

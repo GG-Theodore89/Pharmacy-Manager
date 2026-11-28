@@ -1,5 +1,7 @@
 package com.pharmacie.model;
 
+import java.math.BigDecimal;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
@@ -10,7 +12,7 @@ public class Vente {
 
     // Informations sur la vente
     private LocalDateTime date_vente;
-    private BigDecimal montant_total_cents;
+    private BigDecimal montantTotal;
     private StatutVente statut;
 
     // Utilisateur ayant effectué la vente
@@ -28,11 +30,11 @@ public class Vente {
     private List<LigneVente> lignes;
 
     // Constructeur pour créer une nouvelle vente
-    public Vente(LocalDateTime date_vente, BigDecimal montant_total_cents,
+    public Vente(LocalDateTime date_vente, BigDecimal montantTotal,
                  int utilisateur_id, Integer client_id) {
 
         this.date_vente = date_vente;
-        this.montant_total_cents = montant_total_cents;
+        this.montantTotal = montantTotal;
         this.utilisateur_id = utilisateur_id;
         this.client_id = client_id;
         this.statut = StatutVente.VALIDEE;
@@ -62,12 +64,12 @@ public class Vente {
         this.date_vente = date_vente;
     }
 
-    public BigDecimal getMontantTotalCents() {
-        return montant_total_cents;
+    public BigDecimal getMontantTotal() {
+        return montantTotal;
     }
 
-    public void setMontantTotalCents(Integer montant_total_cents) {
-        this.montant_total_cents = montant_total_cents;
+    public void setMontantTotal(BigDecimal montantTotal) {
+        this.montantTotal = montantTotal;
     }
 
     public StatutVente getStatut() {

@@ -2,6 +2,7 @@ package com.pharmacie.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 
 public class Panier {
 
@@ -32,11 +33,11 @@ public class Panier {
     }
 
     // Calculer le montant total du panier
-    public int calculerTotalCents() {
-        int total = 0;
+    public BigDecimal calculerTotal() {
+        BigDecimal total = BigDecimal.ZERO;
 
         for (LignePanier ligne : lignes) {
-            total += ligne.getSousTotalCents();
+            total = total.add(ligne.getSousTotal());
         }
 
         return total;
