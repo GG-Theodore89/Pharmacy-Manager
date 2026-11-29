@@ -2,4 +2,4 @@ package com.pharmacie.service.simule;
 
 import com.pharmacie.service.*;
 
-public class VenteServiceSimule implements VenteService {}
+public abstract class VenteServiceSimule implements VenteService {}

@@ -2,4 +2,4 @@ package com.pharmacie.service.simule;
 
 import com.pharmacie.service.*;
 
-public class ApprovisionnementServiceSimule implements ApprovisionnementService {}
+public abstract class ApprovisionnementServiceSimule implements ApprovisionnementService {}
