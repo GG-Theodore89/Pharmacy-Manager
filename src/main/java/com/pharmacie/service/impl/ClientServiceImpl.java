@@ -1,22 +1,12 @@
 package com.pharmacie.service.impl;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import com.pharmacie.dto.ClientForm;
 import com.pharmacie.exception.EchecOperationException;
 import com.pharmacie.exception.EntiteIntrouvableException;
 import com.pharmacie.model.Client;
-import com.pharmacie.model.StatutVente;
 import com.pharmacie.model.Vente;
 import com.pharmacie.service.*;
-import com.pharmacie.dao.jdbc.ClientDaoJdbc;
 import com.pharmacie.dao.ClientDao;
 
 public class ClientServiceImpl implements ClientService {
