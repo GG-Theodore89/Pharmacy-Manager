@@ -31,22 +31,55 @@ public class AlerteServiceImpl implements AlerteService {
         List<Alerte> alertes = new ArrayList<>();
         if (type == null) {
             throw new IllegalArgumentException(
-                "type cant be null"
+                "Le type d'alerte est obligatoire"
             );
         }
+        LocalDate aujourdhui = LocalDate.now();
         switch (type) {
             case PERIME -> {
                 List<Lot> lots = lotDao.listerAvecQuantitePositive();
                 for( Lot lot : lots){
-                    
+                    LocalDate ddp = lot.getDatePeremption();
+                    int qds = lot.getQuantiteDisponible();
+                    if(estPerime(qds, ddp, aujourdhui)){
+                        int idp = lot.getProduitId();
+                        Produit p = produitDao.trouverParId(idp);
+                        if(p == null){
+                            throw new IllegalStateException("produit est null");
+                        }
+                        Alerte alerte = new Alerte(p,type,lot,p.getNom() + " périmé depuis le: " + ddp,qds );
+                        alertes.add(alerte);
+                    }
                 }
+
             }
-            case PEREMPTION_PROCHE -> {}
+            case PEREMPTION_PROCHE -> {
+                 List<Lot> lots = lotDao.listerAvecQuantitePositive();
+                for( Lot lot : lots){
+                    LocalDate ddp = lot.getDatePeremption();
+                    int qds = lot.getQuantiteDisponible();
+                    if(estPeremptionProche(qds, ddp, aujourdhui)){
+                        int idp = lot.getProduitId();
+                        Produit p = produitDao.trouverParId(idp);
+                         if(p == null){
+                            throw new IllegalStateException("produit est null");
+                        }
+                        Alerte alerte = new Alerte(p,type,lot,p.getNom() + " péremption prévue le :"+ ddp,qds );
+                        alertes.add(alerte);
+                    }
+                }
+                
+            }
             case RUPTURE -> {
                 List<Produit> produits = produitDao.listerTous();
                 for (Produit produit : produits) {
                     boolean actif = produit.isActif();
                     if(!actif) continue;
+                    int sv = stockService.calculerStock(produit.getId());
+                    if(estRupture(actif , sv)){
+                        Alerte alerte = new Alerte(produit,type,produit.getNom() + "est en rupture de stock .",sv);
+                        alertes.add(alerte);
+                    }
                 }
             }
             case STOCK_BAS -> {
@@ -54,7 +87,14 @@ public class AlerteServiceImpl implements AlerteService {
                 for (Produit produit : produits) {
                     boolean actif = produit.isActif();
                     if(!actif) continue;
+                    int sv = stockService.calculerStock(produit.getId());
                     int seuilAlerte = produit.getSeuilAlerte();
+                    if(estStockBas(actif, sv, seuilAlerte)){
+                        Alerte alerte = new Alerte(produit,type,produit.getNom() + " stock bas (quantite restante :"+sv+")",sv);
+                        alertes.add(alerte);
+                    }
+
+
                 }
             }
         }
