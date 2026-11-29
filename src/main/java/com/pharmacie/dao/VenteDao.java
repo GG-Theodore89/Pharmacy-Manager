@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public interface VenteDAO {
 
     // Enregistrer une nouvelle vente dans la bdd
-    int ajouter(Vente vente);
+    int ajouter(Vente vente, Connection conn);
 
     // Rechercher une vente par son identifiant
     Vente trouverParId(int vente_id);
