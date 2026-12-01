@@ -7,7 +7,7 @@ import com.pharmacie.dao.LotValidation;
 import com.pharmacie.model.Lot;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Comparator; //sert a definir un ordre de tri entre deux objets
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -16,26 +16,22 @@ public class LotDaoMemoire implements LotDao {
 
     //ordre FEFO : peremption croissante, puis id (meme ordre que ORDER BY date_peremption, id)
     private static final Comparator<Lot> PAR_PEREMPTION_PUIS_ID =
-            Comparator.comparing(Lot::getDatePeremption).thenComparingInt(Lot::getId);
+            Comparator.comparing(Lot::getDatePeremption).thenComparingInt(Lot::getId); 
 
-    private final List<Lot> lots = new ArrayList<>(); //la "table lot"
-    private int prochainId = 1;                       //simule AUTOINCREMENT
+    private final List<Lot> lots = new ArrayList<>(); //la "table lot" le type fonal òur proteger la liste de se remplace et perdre les lots
+    private int prochainId = 1;        //simule AUTOINCREMENT
 
     @Override
     public void enregistrer(Lot lot) {
-        LotValidation.verifierNouveauLot(lot);
-        for (Lot existant : lots) { //UNIQUE (produit_id, numero_lot), RG-23
-            if (existant.getProduitId() == lot.getProduitId()
-                    && existant.getNumeroLot().equals(lot.getNumeroLot())) {
-                throw LotValidation.numeroDejaUtilise(lot);
-            }
-        }
+        LotValidation.verifierNouveauLot(lot); 
+        numeroDejaUtilise(lot, lots);
+        //on ne stock que la copie dans la liste pour proteger les qte de ne se modifier sans passer par le DAO
         lots.add(new Lot(prochainId, lot.getApprovisionnementId(), lot.getProduitId(), lot.getNumeroLot(),
                 lot.getDatePeremption(), lot.getQuantiteInitiale(), lot.getQuantiteDisponible()));
         lot.setId(prochainId); //comme la cle generee par la base
         prochainId++;
     }
-
+    //retrouver un lot par son identifiant.
     @Override
     public Optional<Lot> trouverParId(int id) {
         Lot lot = chercher(id);
@@ -43,15 +39,17 @@ public class LotDaoMemoire implements LotDao {
         //un optional.empty est un conteneur vide sans
     }
 
+    //lister TOUS les lots d'un produit (périmés et vides compris), par péremption croissante puis par id 
     @Override
     public List<Lot> trouverParProduit(int produitId) {
-        return lots.stream()
-                .filter(l -> l.getProduitId() == produitId)
-                .sorted(PAR_PEREMPTION_PUIS_ID)
-                .map(this::copie)
-                .collect(Collectors.toList());
+        return lots.stream() //fait passer les elemnts a travers un pipeline doperation 
+                .filter(l -> l.getProduitId() == produitId) 
+                //flterer: l lot courant passe a letpae suivante que si son id egale a l id cherche
+                .sorted(PAR_PEREMPTION_PUIS_ID) //Trie les éléments 
+                .map(this::copie) //transforme le lot en copie avec une autre ref pour protoger loriginale
+                .collect(Collectors.toList()); //declanche le pipeline et rassemble les lots transfere
     }
-
+    //lister les lots d'une livraison (un approvisionnement), par id.
     @Override
     public List<Lot> trouverParApprovisionnement(int approvisionnementId) {
         return lots.stream()
@@ -60,7 +58,8 @@ public class LotDaoMemoire implements LotDao {
                 .map(this::copie)
                 .collect(Collectors.toList());
     }
-
+    // donner les lots VENDABLES d'un produit, dans l'ordre FEFO (RG-32)
+    //vendables: qte dispo >0 && non perime cad sa date de peremption apres aujourdhui RG-60
     @Override
     public List<Lot> trouverDisponiblesFefo(int produitId, LocalDate aujourdhui) {
         if (aujourdhui == null) {
@@ -68,7 +67,7 @@ public class LotDaoMemoire implements LotDao {
         }
         return lots.stream()
                 .filter(l -> l.getProduitId() == produitId
-                        && l.getQuantiteDisponible() > 0
+                        && l.getQuantiteDisponible() > 0 //dispo?
                         && !l.estPerime(aujourdhui)) //RG-60 : peremption >= aujourd'hui
                 .sorted(PAR_PEREMPTION_PUIS_ID)
                 .map(this::copie)
