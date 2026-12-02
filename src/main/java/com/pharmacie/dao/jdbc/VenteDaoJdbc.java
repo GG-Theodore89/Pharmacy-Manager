@@ -1,72 +1,75 @@
 package com.pharmacie.dao.jdbc;
 
-import com.pharmacie.config.DatabaseConnection;
-import com.pharmacie.dao.VenteDao;
-import com.pharmacie.model.StatutVente;
-import com.pharmacie.model.Vente;
-
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.pharmacie.config.DatabaseConnection;
+import com.pharmacie.dao.LigneVenteDao;
+import com.pharmacie.dao.VenteDao;
+import com.pharmacie.model.LigneVente;
+import com.pharmacie.model.StatutVente;
+import com.pharmacie.model.Vente;
 
 public class VenteDaoJdbc implements VenteDao {
 
     private final DatabaseConnection databaseConnection;
-
-    public VenteDaoJdbc(DatabaseConnection databaseConnection) {
-        this.databaseConnection = databaseConnection;
+    private final LigneVenteDao ligneVenteDao;
+    public VenteDaoJdbc(DatabaseConnection databaseConnection,
+                    LigneVenteDao ligneVenteDao) {
+    this.databaseConnection = databaseConnection;
+    this.ligneVenteDao = ligneVenteDao;
     }
 
     //objectif de la fonction : on veut enregistrer une vente dans la tab;e VENTE de la bdd
     //elle doit prendre un objet Vente contenant ces informations et les enregistrer dans la bdd , et retourne son identifiant !!
     @Override
-    public int ajouter(Vente vente) {
-        //je prepare la requete SQL en java 
-        //on stocke la requete dans une variable 
-        String sql="INSERT INTO VENTE " +"(date_vente,montant_total_cents,statut,utilisateur_id,client_id)" + "VALUES (?,?,?,?,?)";
+public int ajouter(Vente vente, Connection conn) {
 
-        try(Connection conn = databaseConnection.getConnection(); //on recupere une connexion a la bdd, pour communiquer a la bdd
-        PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)){ //on  demande a java de preparer notre requete sql , on va remplacer les ? par les vrai valeur
-        if (conn.getAutoCommit()) {
-            throw new UnsupportedOperationException("L'enregistrement d'une vente exige une transaction partagée avec le stock.");
-        }
-        //pour leur attribuer des valeurs on utilise les methodes set et preparedstatement
-        stmt.setString(1, vente.getDateVente().toString()); // date stockée en texte ISO-8601
-        stmt.setInt(2, vente.getMontantTotal().movePointRight(2).intValueExact());
-        stmt.setString(3, vente.getStatut().name()); // le statut est stocké en texte
+    String sql = "INSERT INTO VENTE "
+        + "(date_vente, montant_total, statut, utilisateur_id, client_id) "
+        + "VALUES (?, ?, ?, ?, ?)";
+
+    try (PreparedStatement stmt = conn.prepareStatement(
+            sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+        stmt.setString(1, vente.getDateVente().toString());
+        stmt.setBigDecimal(2, vente.getMontantTotal());
+        stmt.setString(3, vente.getStatut().name());
         stmt.setInt(4, vente.getUtilisateurId());
 
-        //dans notre app une vente peut etre realisee sans enregistrer de client , donc si il existe on utilise setInt , sinon on utilise setNull pour enregistrer une requete NULL
         if (vente.getClientId() != null) {
             stmt.setInt(5, vente.getClientId());
         } else {
             stmt.setNull(5, java.sql.Types.INTEGER);
         }
 
-        stmt.executeUpdate(); //demander a la bdd d executer notre INSERT , et retourne aussi le nbr de lignes affectees 
+        stmt.executeUpdate();
 
-        //
-        try (ResultSet rs = stmt.getGeneratedKeys()) { //getGeneratedkey permet de recuperer les cles generees par la bdd, donc on stocke dans un tableau de resultats , 
-            if (rs.next()) { //verifie qu un resultat existe 
-                return rs.getInt(1); //recuperer la premiere colonne de ResultSetok, ici c est l identifiant 
+        try (ResultSet rs = stmt.getGeneratedKeys()) {
+            if (rs.next()) {
+                return rs.getInt(1);
             }
         }
 
-    } catch (SQLException e) { //on peut iontercepter les exceptions SQL , et e est la variable qui contient les informations sur l erreur,
-        throw new RuntimeException("Erreur lors de l'enregistrement de la vente", e);
-    }
+        throw new SQLException(
+            "Impossible de récupérer l'identifiant de la vente."
+        );
 
-        return -1;
+    } catch (SQLException e) {
+        throw new RuntimeException(
+            "Erreur lors de l'enregistrement de la vente.", e
+        );
     }
-
+}
     //objectif de la fct : recuperer une vente depuis la bdd a partir de son identifiant
     @Override
+    //changement : apres ajout de trouverparvente 
     public Vente trouverParId(int vente_id) {
 
         String sql = "SELECT * FROM VENTE WHERE id = ?";
@@ -82,7 +85,17 @@ public class VenteDaoJdbc implements VenteDao {
 
                 //verifie si la vente existe
                 if (rs.next()) {
-                    return lireVente(rs);
+                    //exemple pour comprendre : prenons une vente de l id 15
+                    //recuperer les info generales de la vente 
+                    Vente vente = lireVente(rs); //recupere les infos de la vente 15
+
+                    //recuperer les lignes associees a cette vente 
+                    List<LigneVente> lignes = ligneVenteDao.trouverParVente(vente_id); //recupere toutes les lignes de cette vente 
+
+                    //ajouter les lignes a l objet vente
+                    vente.setLignes(lignes); //ajoute ces lignes a l objet vente 
+
+                    return vente;
                 }
             }
 
@@ -129,7 +142,7 @@ public class VenteDaoJdbc implements VenteDao {
         Integer client_id = rs.wasNull() ? null : clientValeur;
         Vente vente = new Vente(
                 LocalDateTime.parse(rs.getString("date_vente")),
-                BigDecimal.valueOf(rs.getLong("montant_total_cents"), 2),
+                rs.getBigDecimal("montant_total"),
                 rs.getInt("utilisateur_id"), client_id);
         vente.setId(rs.getInt("id"));
         vente.setStatut(StatutVente.valueOf(rs.getString("statut")));
@@ -142,7 +155,43 @@ public class VenteDaoJdbc implements VenteDao {
         vente.setMotifAnnulation(rs.getString("motif_annulation"));
         return vente;
     }
+    @Override
+public void annuler(
+        int venteId,
+        int annuleParId,
+        String motif,
+        Connection conn) {
 
+    String sql = """
+        UPDATE vente
+        SET statut = 'ANNULEE',
+            annule_par_id = ?,
+            date_annulation = ?,
+            motif_annulation = ?
+        WHERE id = ? AND statut = 'VALIDEE'
+        """;
+
+    try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, annuleParId);
+        stmt.setString(2, LocalDateTime.now().toString());
+        stmt.setString(3, motif);
+        stmt.setInt(4, venteId);
+
+        int resultat = stmt.executeUpdate();
+
+        if (resultat != 1) {
+            throw new IllegalStateException(
+                "Vente introuvable ou déjà annulée."
+            );
+        }
+
+    } catch (SQLException e) {
+        throw new RuntimeException(
+            "Erreur lors de l'annulation de la vente.", e
+        );
+    }
+}
 //----------------------------------------------------------------------------------------------------------------------------------
 // Pour une méthode DAO qui exécute une requête SQL, on suit généralement ces étapes :
 //1. Préparer la requête SQL dans une variable sql.
