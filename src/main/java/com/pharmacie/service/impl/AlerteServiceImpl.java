@@ -36,6 +36,7 @@ public class AlerteServiceImpl implements AlerteService {
         }
         LocalDate aujourdhui = LocalDate.now();
         switch (type) {
+            //obviously verifies by lot if its nearing its expired
             case PERIME -> {
                 List<Lot> lots = lotDao.listerAvecQuantitePositive();
                 for( Lot lot : lots){
@@ -53,6 +54,7 @@ public class AlerteServiceImpl implements AlerteService {
                 }
 
             }
+            //obviously verifies by lot if its nearing its experation date 
             case PEREMPTION_PROCHE -> {
                  List<Lot> lots = lotDao.listerAvecQuantitePositive();
                 for( Lot lot : lots){
@@ -70,6 +72,7 @@ public class AlerteServiceImpl implements AlerteService {
                 }
                 
             }
+            //obviously verifies by product if its out of stock taking into consideration only not expired products
             case RUPTURE -> {
                 List<Produit> produits = produitDao.listerTous();
                 for (Produit produit : produits) {
@@ -82,6 +85,7 @@ public class AlerteServiceImpl implements AlerteService {
                     }
                 }
             }
+            //obviously verifies by product if its nearing its stock end taking into consideration only not expired products
             case STOCK_BAS -> {
                 List<Produit> produits = produitDao.listerTous();
                 for (Produit produit : produits) {
@@ -103,6 +107,7 @@ public class AlerteServiceImpl implements AlerteService {
 
     @Override
     public List<Alerte> toutesLesAlertes() {
+        //uses the previous methode consulter to return all alerts by type and store them in a list 
         List<Alerte> alertes = new ArrayList<>();
         alertes.addAll(consulter(TypeAlerte.PERIME));
         alertes.addAll(consulter(TypeAlerte.PEREMPTION_PROCHE));
