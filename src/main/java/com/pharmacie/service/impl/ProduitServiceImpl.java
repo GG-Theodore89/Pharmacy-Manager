@@ -18,7 +18,7 @@ public class ProduitServiceImpl implements ProduitService {
         this.produitDao = Objects.requireNonNull(
                 produitDao,
                 "Le DAO produit est obligatoire"
-        );;
+        );
     }
 
 //Validation des infos du formulaire pour éviter la répétition pour ajouter et modifier
@@ -104,6 +104,12 @@ public class ProduitServiceImpl implements ProduitService {
                     "Le produit n'est pas un produit de parapharmacie"
             );
         }
+        if (!produit.isActif()
+                && produit.getPrixVente().compareTo(f.getPrixVente()) != 0) {
+            throw new IllegalStateException(
+                    "Impossible de modifier le prix d'un produit désactivé"
+            );
+        }
 
         //Modifier les attributs communs
         produit.setNom(f.getNom());
@@ -152,5 +158,12 @@ public class ProduitServiceImpl implements ProduitService {
         if (produit == null) throw new IllegalArgumentException("Aucun produit trouvé avec l'identifiant " + id);
         produit.setSeuilAlerte(seuil);
         produitDao.mettreAJour(produit);
+    }
+
+    public List<Produit> listerDesactives() {
+        return produitDao.listerTous()
+                .stream()
+                .filter(produit -> !produit.isActif())
+                .toList();
     }
 }

@@ -13,4 +13,5 @@ public interface ProduitService {
     void activer(int id);
     List<Produit> rechercher(String texte);
     void definirSeuil(int id,int seuil);
+    List<Produit> listerDesactives();
 }
