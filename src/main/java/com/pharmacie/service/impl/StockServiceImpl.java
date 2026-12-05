@@ -12,18 +12,15 @@ import java.util.List;
 
 public class StockServiceImpl implements StockService {
 
-    // attribut de la CLASSE (une interface n'a pas d'attributs) : le DAO dont le
-    // service a besoin
+    // attribut de la CLASSE (une interface n'a pas d'attributs) : le DAO dont le service a besoin
     private final LotDao lotDao;
 
-    // le DAO est fourni de l'exterieur : LotDaoJdbc en production, LotDaoMemoire
-    // dans les tests
+    // le DAO est fourni de l'exterieur : LotDaoJdbc en production, LotDaoMemoire dans les tests
     public StockServiceImpl(LotDao lotDao) {
         this.lotDao = lotDao;
     }
 
-    // source unique de "aujourd'hui" (RG-60) ; protected pour pouvoir la remplacer
-    // dans un test
+    // source unique de "aujourd'hui" (RG-60) ; protected pour pouvoir la remplacer dans un test
     protected LocalDate aujourdhui() {
         return LocalDate.now();
     }
@@ -59,13 +56,12 @@ public class StockServiceImpl implements StockService {
         // lots deja tries par peremption croissante (FEFO, RG-32)
         for (Lot lot : lotDao.trouverDisponiblesFefo(produitId, aujourdhui())) {
             if (reste == 0) {
-                break;
+                break; 
             }
             int aPrendre = Math.min(reste, lot.getQuantiteDisponible()); // math.min retroune le min emntre les deux val
                                                                          // passes en arg
 
-            // retirerQuantite renvoie false si le lot n'a plus assez de stock : ne jamais
-            // l'ignorer
+            // retirerQuantite renvoie false si le lot n'a plus assez de stock : ne jamais l'ignorer
             if (!lotDao.retirerQuantite(lot.getId(), aPrendre)) { // soit true si aprendre egale a lot.getquantitedispo
                                                                   // qui soit egale a 0
                 remettreEnStock(preleves);
