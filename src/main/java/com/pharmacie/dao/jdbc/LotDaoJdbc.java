@@ -20,21 +20,7 @@ import java.util.Optional;
 // Rôle : traduire chaque méthode de LotDao en requête SQL sur la table lot, et chaque ligne
 public class LotDaoJdbc implements LotDao {
 
-    private static final String COLONNES = "id, approvisionnement_id, produit_id, numero_lot, date_peremption, quantite_initiale, quantite_disponible"; // final
-                                                                                                                                                        // et
-                                                                                                                                                        // static
-                                                                                                                                                        // donne
-                                                                                                                                                        // un
-                                                                                                                                                        // attribut
-                                                                                                                                                        // partage
-                                                                                                                                                        // mais
-                                                                                                                                                        // qui
-                                                                                                                                                        // acceptent
-                                                                                                                                                        // qu
-                                                                                                                                                        // une
-                                                                                                                                                        // seule
-                                                                                                                                                        // valeur
-
+    private static final String COLONNES = "id, approvisionnement_id, produit_id, numero_lot, date_peremption, quantite_initiale, quantite_disponible";
     private final Connection connection;
 
     public LotDaoJdbc(Connection connection) {
@@ -47,6 +33,7 @@ public class LotDaoJdbc implements LotDao {
         String sql = "INSERT INTO lot (approvisionnement_id, produit_id, numero_lot, date_peremption, "
                 + "quantite_initiale, quantite_disponible) VALUES (?, ?, ?, ?, ?, ?)";
         try {
+            // utilise sa propre methode defini cidessous
             if (numeroDejaUtilise(lot)) { // RG-23 (la contrainte UNIQUE reste le filet de securite)
                 throw new IllegalArgumentException("Le numéro de lot « " + lot.getNumeroLot()
                         + " » est déjà utilisé pour ce produit.");
@@ -154,8 +141,10 @@ public class LotDaoJdbc implements LotDao {
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             remplisseur.remplir(ps);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lots.add(lire(rs));
+                // mnt rs contient une liste des lots par exemple
+                while (rs.next()) { // parcourir la liste rs
+                    lots.add(lire(rs)); // lire transforme les objets en lot
+                    // add les ajoute dans la liste a retourner
                 }
             }
         } catch (SQLException e) {
