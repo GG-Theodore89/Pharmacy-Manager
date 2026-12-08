@@ -39,7 +39,7 @@ public class Alerte {
             );
         }
 
-        // Une rupture correspond à un stock vendable nul.
+        // Une rupture correspond à un stock vendable nul .
         if (ta == TypeAlerte.RUPTURE && q != 0) {
             throw new IllegalArgumentException(
                 "not yet a rupture quantity is not 0"

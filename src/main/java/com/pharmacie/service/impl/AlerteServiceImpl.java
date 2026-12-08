@@ -31,30 +31,74 @@ public class AlerteServiceImpl implements AlerteService {
         List<Alerte> alertes = new ArrayList<>();
         if (type == null) {
             throw new IllegalArgumentException(
-                "type cant be null"
+                "Le type d'alerte est obligatoire"
             );
         }
+        LocalDate aujourdhui = LocalDate.now();
         switch (type) {
+            //obviously verifies by lot if its nearing its expired
             case PERIME -> {
                 List<Lot> lots = lotDao.listerAvecQuantitePositive();
                 for( Lot lot : lots){
-                    
+                    LocalDate ddp = lot.getDatePeremption();
+                    int qds = lot.getQuantiteDisponible();
+                    if(estPerime(qds, ddp, aujourdhui)){
+                        int idp = lot.getProduitId();
+                        Produit p = produitDao.trouverParId(idp);
+                        if(p == null){
+                            throw new IllegalStateException("produit est null");
+                        }
+                        Alerte alerte = new Alerte(p,type,lot,p.getNom() + " périmé depuis le: " + ddp,qds );
+                        alertes.add(alerte);
+                    }
                 }
+
             }
-            case PEREMPTION_PROCHE -> {}
+            //obviously verifies by lot if its nearing its experation date 
+            case PEREMPTION_PROCHE -> {
+                 List<Lot> lots = lotDao.listerAvecQuantitePositive();
+                for( Lot lot : lots){
+                    LocalDate ddp = lot.getDatePeremption();
+                    int qds = lot.getQuantiteDisponible();
+                    if(estPeremptionProche(qds, ddp, aujourdhui)){
+                        int idp = lot.getProduitId();
+                        Produit p = produitDao.trouverParId(idp);
+                         if(p == null){
+                            throw new IllegalStateException("produit est null");
+                        }
+                        Alerte alerte = new Alerte(p,type,lot,p.getNom() + " péremption prévue le :"+ ddp,qds );
+                        alertes.add(alerte);
+                    }
+                }
+                
+            }
+            //obviously verifies by product if its out of stock taking into consideration only not expired products
             case RUPTURE -> {
                 List<Produit> produits = produitDao.listerTous();
                 for (Produit produit : produits) {
                     boolean actif = produit.isActif();
                     if(!actif) continue;
+                    int sv = stockService.calculerStock(produit.getId());
+                    if(estRupture(actif , sv)){
+                        Alerte alerte = new Alerte(produit,type,produit.getNom() + "est en rupture de stock .",sv);
+                        alertes.add(alerte);
+                    }
                 }
             }
+            //obviously verifies by product if its nearing its stock end taking into consideration only not expired products
             case STOCK_BAS -> {
                 List<Produit> produits = produitDao.listerTous();
                 for (Produit produit : produits) {
                     boolean actif = produit.isActif();
                     if(!actif) continue;
+                    int sv = stockService.calculerStock(produit.getId());
                     int seuilAlerte = produit.getSeuilAlerte();
+                    if(estStockBas(actif, sv, seuilAlerte)){
+                        Alerte alerte = new Alerte(produit,type,produit.getNom() + " stock bas (quantite restante :"+sv+")",sv);
+                        alertes.add(alerte);
+                    }
+
+
                 }
             }
         }
@@ -63,6 +107,7 @@ public class AlerteServiceImpl implements AlerteService {
 
     @Override
     public List<Alerte> toutesLesAlertes() {
+        //uses the previous methode consulter to return all alerts by type and store them in a list 
         List<Alerte> alertes = new ArrayList<>();
         alertes.addAll(consulter(TypeAlerte.PERIME));
         alertes.addAll(consulter(TypeAlerte.PEREMPTION_PROCHE));
