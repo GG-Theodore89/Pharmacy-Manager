@@ -1,8 +1,8 @@
 package com.pharmacie.model;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 public class LigneVente {
 
@@ -17,6 +17,7 @@ public class LigneVente {
     private BigDecimal prixUnitaire;
     private final List<VenteLot> venteLots = new ArrayList<>();
 
+    private List<VenteLot> lotsPreleves = new ArrayList<>();
     // Constructeur vide utile notamment lors de la recuperation depuis la BDD
     public LigneVente() {
     }
@@ -86,5 +87,12 @@ public class LigneVente {
 
     public List<VenteLot> getVenteLots() {
         return venteLots;
+    }
+    public List<VenteLot> getLotsPreleves() {
+        return lotsPreleves;
+    }   
+
+    public void setLotsPreleves(List<VenteLot> lotsPreleves) {
+        this.lotsPreleves = lotsPreleves;
     }
 }
