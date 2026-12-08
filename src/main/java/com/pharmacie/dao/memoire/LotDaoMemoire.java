@@ -29,7 +29,7 @@ public class LotDaoMemoire implements LotDao {
         // throw illegal arg exception en cas d arg non accepte
         LotValidation.verifierNouveauLot(lot);
         // verifie si un lot avec le mem num existe dj si oui throw illegalarg exception
-        verifierNumeroUnique(lot, lots);
+        LotValidation.verifierNumeroUnique(lot, lots);
         // on ne stock que la copie dans la liste pour proteger les qte de ne se
         // modifier sans passer par le DAO
         lots.add(new Lot(prochainId, lot.getApprovisionnementId(), lot.getProduitId(), lot.getNumeroLot(),
