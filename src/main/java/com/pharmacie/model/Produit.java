@@ -63,6 +63,12 @@ public abstract class Produit {
         if (prixVente == null || prixVente.compareTo(BigDecimal.ZERO)<0){
             throw new IllegalArgumentException("Le prix de vente ne peut pas être null ou négatif");
         }
+        //le prix doit avoir au maximum 2 valeurs après la virgule (si on 25.500000 c'est accepté car la methode supprime les 0 inutiles)
+        if (prixVente.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException(
+                    "Le prix ne peut pas avoir plus de deux décimales"
+            );
+        }
         this.prixVente = prixVente;
     }
     final public void setSeuilAlerte(int seuilAlerte){
