@@ -19,4 +19,9 @@ public class UtilisateurDaoMemoire implements UtilisateurDao {
     public Utilisateur trouverParEmail(String email) {
         return utilisateurs.get(email);
     }
+
+    @Override
+    public void mettreAJour(Utilisateur utilisateur) {
+        utilisateurs.put(utilisateur.getEmail(), utilisateur);
+    }
 }

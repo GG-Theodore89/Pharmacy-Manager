@@ -3,7 +3,7 @@ package com.pharmacie;
 import com.pharmacie.config.Services;
 import com.pharmacie.dao.UtilisateurDao;
 import com.pharmacie.dao.VenteDao;
-import com.pharmacie.dao.memoire.UtilisateurDaoMemoire;
+import com.pharmacie.dao.jdbc.UtilisateurDaoJdbc;
 import com.pharmacie.dao.memoire.VenteDaoMemoire;
 import com.pharmacie.security.SessionManager;
 import com.pharmacie.service.AuthService;
@@ -51,7 +51,7 @@ public class App extends Application implements PageNavigator {
     public void start(Stage stage) {
         this.stage = stage;
 
-        UtilisateurDao utilisateurDao = new UtilisateurDaoMemoire();
+        UtilisateurDao utilisateurDao = new UtilisateurDaoJdbc();
         VenteDao venteDao = new VenteDaoMemoire();
         sessionManager = new SessionManager();
         AuthService authService = new AuthServiceImpl(utilisateurDao, sessionManager);
