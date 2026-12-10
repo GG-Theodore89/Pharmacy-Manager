@@ -2,36 +2,39 @@ package com.pharmacie.model;
 
 public class VenteLot {
 
-    private final int produitId;
-    private final int lotId;
-    private final String numeroLot;
-    private final int quantite;
+    private int id;
+    private final Lot lot;
+    private final int quantitePrelevee;
 
-    public VenteLot(int produitId, int lotId, String numeroLot, int quantite) {
-        this.produitId = produitId;
-        this.lotId = lotId;
-        this.numeroLot = numeroLot;
-        this.quantite = quantite;
+    public VenteLot(Lot lot, int quantitePrelevee) {
+
+        if (lot == null)
+            throw new IllegalArgumentException(
+                "Le lot est obligatoire."
+            );
+
+        if (quantitePrelevee <= 0)
+            throw new IllegalArgumentException(
+                "La quantite prelevee doit etre positive."
+            );
+
+        this.lot = lot;
+        this.quantitePrelevee = quantitePrelevee;
     }
 
-    public int getProduitId() {
-        return produitId;
+    public int getId() {
+        return id;
     }
 
-    public int getLotId() {
-        return lotId;
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public String getNumeroLot() {
-        return numeroLot;
+    public Lot getLot() {
+        return lot;
     }
 
-    public int getQuantite() {
-        return quantite;
-    }
-
-    @Override
-    public String toString() {
-        return numeroLot + " x" + quantite;
+    public int getQuantitePrelevee() {
+        return quantitePrelevee;
     }
 }

@@ -1,35 +1,71 @@
 package com.pharmacie.dto;
 
+import com.pharmacie.model.TypeProduit;
+
 import java.math.BigDecimal;
 
 public class ProduitForm {
+    private TypeProduit type;
+    // Attributs communs
+    private String nom;
+    private String description;
+    private BigDecimal prixVente;
+    private int seuilAlerte;
 
-    private final String type;
-    private final String nom;
-    private final String description;
-    private final BigDecimal prixVente;
-    private final int seuilAlerte;
-    private final boolean actif;
-    private final boolean surOrdonnance;
+    // Attribut spécifique à Medicament
+    private boolean surOrdonnance;
 
-    public ProduitForm(String type, String nom, String description,
-                       BigDecimal prixVente, int seuilAlerte,
-                       boolean actif, boolean surOrdonnance) {
+    // Constructeur privé : utilisé uniquement par les méthodes de fabrication
+    private ProduitForm(TypeProduit type, String nom, String description,
+                        BigDecimal prixVente, int seuilAlerte, boolean surOrdonnance) {
+
+        if (type == null) {
+            throw new IllegalArgumentException(
+                    "Le type du produit est obligatoire"
+            );
+        }
+
         this.type = type;
         this.nom = nom;
         this.description = description;
         this.prixVente = prixVente;
         this.seuilAlerte = seuilAlerte;
-        this.actif = actif;
         this.surOrdonnance = surOrdonnance;
     }
 
-    public ProduitForm(String type, String nom, String description,
-                       BigDecimal prixVente, int seuilAlerte) {
-        this(type, nom, description, prixVente, seuilAlerte, true, false);
+    // Méthode de fabrication pour un médicament
+    public static ProduitForm pourMedicament(
+            String nom, String description,
+            BigDecimal prixVente, int seuilAlerte,
+            boolean surOrdonnance) {
+
+        return new ProduitForm(
+                TypeProduit.MEDICAMENT,
+                nom,
+                description,
+                prixVente,
+                seuilAlerte,
+                surOrdonnance
+        );
     }
 
-    public String getType() {
+    // Méthode de fabrication pour un produit de parapharmacie
+    public static ProduitForm pourParapharmacie(
+            String nom, String description,
+            BigDecimal prixVente, int seuilAlerte) {
+
+        return new ProduitForm(
+                TypeProduit.PARAPHARMACIE,
+                nom,
+                description,
+                prixVente,
+                seuilAlerte,
+                false
+        );
+    }
+
+    // Getters
+    public TypeProduit getType() {
         return type;
     }
 
@@ -47,10 +83,6 @@ public class ProduitForm {
 
     public int getSeuilAlerte() {
         return seuilAlerte;
-    }
-
-    public boolean isActif() {
-        return actif;
     }
 
     public boolean isSurOrdonnance() {

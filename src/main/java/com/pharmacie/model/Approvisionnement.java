@@ -1,58 +1,40 @@
 package com.pharmacie.model;
-
 import java.time.LocalDate;
+import java.util.List;
+import com.pharmacie.model.Lot;
+
 
 public class Approvisionnement {
-
-    private final int id;
-    private final int lotId;
-    private final int produitId;
-    private final String numeroLot;
-    private final LocalDate date;
-    private final int quantiteRecue;
-    private final String fournisseur;
-
-    public Approvisionnement(int id, int lotId, int produitId, String numeroLot,
-                             LocalDate date, int quantiteRecue, String fournisseur) {
-        this.id = id;
-        this.lotId = lotId;
-        this.produitId = produitId;
-        this.numeroLot = numeroLot;
-        this.date = date;
-        this.quantiteRecue = quantiteRecue;
-        this.fournisseur = fournisseur;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public int getLotId() {
-        return lotId;
-    }
-
-    public int getProduitId() {
-        return produitId;
-    }
-
-    public String getNumeroLot() {
-        return numeroLot;
-    }
-
-    public LocalDate getDate() {
-        return date;
-    }
-
-    public int getQuantiteRecue() {
-        return quantiteRecue;
-    }
-
-    public String getFournisseur() {
-        return fournisseur;
-    }
-
-    @Override
-    public String toString() {
-        return date + " — lot " + numeroLot + " — +" + quantiteRecue;
+    private int id ;
+    private int  utilisateurId ;
+    private LocalDate dateApprovisionnement ;
+    private LocalDate dateReception ;
+    private Integer fournisseurId ;
+    private List<Lot> lots ;
+   public Approvisionnement(int id , int utilisateurId, LocalDate dateApprovisionnement, LocalDate dateReception, Integer fournisseurId , List<Lot> lots ){
+       this.id = id ;
+       this.utilisateurId = utilisateurId ;
+       this.dateApprovisionnement = dateApprovisionnement ;
+       this.dateReception = dateReception ;
+       this.fournisseurId = fournisseurId ;
+       this.lots = lots ;
+   }
+   public int getId(){
+       return id ;
+   }
+   public int getUtilisateurId(){
+       return utilisateurId ;
+   }
+   public LocalDate getDateApprovisionnement(){
+       return dateApprovisionnement ;
+   }
+   public LocalDate getDateReception(){
+       return dateReception ;
+   }
+   public Integer getFournisseurId(){
+       return fournisseurId;
+   }
+    public List<Lot> getLots() {
+        return lots;
     }
 }

@@ -1,56 +1,34 @@
 package com.pharmacie.dto;
+import lombok.Data;
 
+@Data 
 public class ClientForm {
+    private Integer id;
+    private String nom;
+    private String prenom;
+    private String adresse;
+    private String telephone;
+    private String email;
+    private boolean actif;
+    private String Ordonence;
 
-    private final String nom;
-    private final String prenom;
-    private final String adresse;
-    private final String telephone;
-    private final String email;
-    private final String ordonance;
-    private final boolean actif;
-
-    public ClientForm(String nom, String prenom, String adresse,
-                      String telephone, String email, String ordonance,
-                      boolean actif) {
-        this.nom = nom;
-        this.prenom = prenom;
-        this.adresse = adresse;
-        this.telephone = telephone;
-        this.email = email;
-        this.ordonance = ordonance;
-        this.actif = actif;
+    public ClientForm(Integer id,String nom,String prenom,String adresse,String telephone,String email,boolean actif,String Ordonence){
+        this.id=id;
+        this.nom=nom;
+        this.prenom=prenom;
+        this.adresse=adresse;
+        this.telephone=telephone;
+        this.email=email;
+        this.actif=actif;
+        this.Ordonence=Ordonence;
     }
-
-    public ClientForm(String nom, String prenom, String adresse) {
-        this(nom, prenom, adresse, null, null, null, true);
-    }
-
-    public String getNom() {
-        return nom;
-    }
-
-    public String getPrenom() {
-        return prenom;
-    }
-
-    public String getAdresse() {
-        return adresse;
-    }
-
-    public String getTelephone() {
-        return telephone;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getOrdonance() {
-        return ordonance;
-    }
-
-    public boolean isActif() {
-        return actif;
+        public ClientForm(String nom,String prenom,String adresse,String telephone,String email,boolean actif,String Ordonence){
+        this.nom=nom;
+        this.prenom=prenom;
+        this.adresse=adresse;
+        this.telephone=telephone;
+        this.email=email;
+        this.actif=actif;
+        this.Ordonence=Ordonence;
     }
 }

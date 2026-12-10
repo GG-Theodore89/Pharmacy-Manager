@@ -1,19 +1,20 @@
 package com.pharmacie.service.simule;
 
-import com.pharmacie.service.*;
-import com.pharmacie.dto.Alerte;
-import com.pharmacie.exception.PharmacieException;
 import java.util.List;
 
+import com.pharmacie.dto.Alerte;
+import com.pharmacie.service.*;
+
 public class AlerteServiceSimule implements AlerteService {
+        @Override 
 
-    @Override
-    public List<Alerte> consulter(TypeAlerte type) {
-        throw new PharmacieException("Le service AlerteServiceSimule n'est pas encore implémenté.");
+    public List<Alerte> consulter(TypeAlerte type){
+        return List.of();
     }
+    
+    @Override 
 
-    @Override
-    public List<Alerte> toutesLesAlertes() {
-        throw new PharmacieException("Le service AlerteServiceSimule n'est pas encore implémenté.");
+    public List<Alerte> toutesLesAlertes(){
+        return List.of();
     }
 }

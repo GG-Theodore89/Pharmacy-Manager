@@ -1,72 +1,130 @@
 package com.pharmacie.model;
 
 import java.math.BigDecimal;
+
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
 
 public class Vente {
 
     private int id;
-    private LocalDateTime dateVente;
+
+    // Informations sur la vente
+    private LocalDateTime date_vente;
     private BigDecimal montantTotal;
     private StatutVente statut;
-    private LocalDateTime dateAnnulation;
-    private String motifAnnulation;
 
-    private Utilisateur utilisateur;
-    private Client client;
+    // Utilisateur ayant effectué la vente
+    private int utilisateur_id;
+
+    // Client facultatif
+    private Integer client_id;
+
+    // Informations d'annulation
+    private Integer annule_par_id;
+    private LocalDateTime date_annulation;
+    private String motif_annulation;
+
+    // Lignes composant la vente
     private List<LigneVente> lignes;
 
-    public Vente(int id, LocalDateTime dateVente,
-                 BigDecimal montantTotal, StatutVente statut,
-                 LocalDateTime dateAnnulation, String motifAnnulation,
-                 Utilisateur utilisateur, Client client,
-                 List<LigneVente> lignes) {
+    // Constructeur pour créer une nouvelle vente
+    public Vente(LocalDateTime date_vente, BigDecimal montantTotal,
+                 int utilisateur_id, Integer client_id) {
 
-        this.id = id;
-        this.dateVente = dateVente;
+        this.date_vente = date_vente;
         this.montantTotal = montantTotal;
-        this.statut = statut;
-        this.dateAnnulation = dateAnnulation;
-        this.motifAnnulation = motifAnnulation;
-        this.utilisateur = utilisateur;
-        this.client = client;
-        this.lignes = lignes;
+        this.utilisateur_id = utilisateur_id;
+        this.client_id = client_id;
+        this.statut = StatutVente.VALIDEE;
+        this.lignes = new ArrayList<>();
     }
+
+    // Constructeur vide, utile notamment pour la récupération depuis la BDD
+    public Vente() {
+        this.lignes = new ArrayList<>();
+    }
+
+    // Getters et Setters
 
     public int getId() {
         return id;
     }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public LocalDateTime getDateVente() {
-        return dateVente;
+        return date_vente;
+    }
+
+    public void setDateVente(LocalDateTime date_vente) {
+        this.date_vente = date_vente;
+    }
+
+    public BigDecimal getMontantTotal() {
+        return montantTotal;
+    }
+
+    public void setMontantTotal(BigDecimal montantTotal) {
+        this.montantTotal = montantTotal;
     }
 
     public StatutVente getStatut() {
         return statut;
     }
 
+    public void setStatut(StatutVente statut) {
+        this.statut = statut;
+    }
+
+    public int getUtilisateurId() {
+        return utilisateur_id;
+    }
+
+    public void setUtilisateurId(int utilisateur_id) {
+        this.utilisateur_id = utilisateur_id;
+    }
+
+    public Integer getClientId() {
+        return client_id;
+    }
+
+    public void setClientId(Integer client_id) {
+        this.client_id = client_id;
+    }
+
+    public Integer getAnnuleParId() {
+        return annule_par_id;
+    }
+
+    public void setAnnuleParId(Integer annule_par_id) {
+        this.annule_par_id = annule_par_id;
+    }
+
     public LocalDateTime getDateAnnulation() {
-        return dateAnnulation;
+        return date_annulation;
+    }
+
+    public void setDateAnnulation(LocalDateTime date_annulation) {
+        this.date_annulation = date_annulation;
     }
 
     public String getMotifAnnulation() {
-        return motifAnnulation;
+        return motif_annulation;
     }
 
-    public Utilisateur getUtilisateur() {
-        return utilisateur;
-    }
-
-    public Client getClient() {
-        return client;
+    public void setMotifAnnulation(String motif_annulation) {
+        this.motif_annulation = motif_annulation;
     }
 
     public List<LigneVente> getLignes() {
         return lignes;
     }
 
-    public BigDecimal getMontantTotal() {
-        return montantTotal;
+    public void setLignes(List<LigneVente> lignes) {
+        this.lignes = lignes;
     }
 }
