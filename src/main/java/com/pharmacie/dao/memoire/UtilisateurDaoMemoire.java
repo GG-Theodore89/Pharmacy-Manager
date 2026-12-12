@@ -2,4 +2,4 @@ package com.pharmacie.dao.memoire;
 
 import com.pharmacie.dao.*;
 
-public class UtilisateurDaoMemoire implements UtilisateurDao {}
+public abstract class UtilisateurDaoMemoire implements UtilisateurDao {}

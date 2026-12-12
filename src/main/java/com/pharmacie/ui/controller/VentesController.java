@@ -1,13 +1,12 @@
 package com.pharmacie.ui.controller;
 
-import com.pharmacie.dto.Panier;
-import com.pharmacie.dto.Ticket;
+import com.pharmacie.model.Panier;
 import com.pharmacie.exception.DonneeInvalideException;
+import com.pharmacie.exception.VenteValideeSansTicketException;
 import com.pharmacie.model.Client;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.Vente;
 import com.pharmacie.security.SessionManager;
-import com.pharmacie.service.BilanService;
 import com.pharmacie.service.ClientService;
 import com.pharmacie.service.TicketService;
 import com.pharmacie.service.VenteService;
@@ -26,7 +25,6 @@ public class VentesController {
     private final VenteService venteService;
     private final TicketService ticketService;
     private final ClientService clientService;
-    private final BilanService bilanService;
     private final AppState appState;
     private final SessionManager sessionManager;
 
@@ -44,13 +42,11 @@ public class VentesController {
     public VentesController(VenteService venteService,
                             TicketService ticketService,
                             ClientService clientService,
-                            BilanService bilanService,
                             AppState appState,
                             SessionManager sessionManager) {
         this.venteService = venteService;
         this.ticketService = ticketService;
         this.clientService = clientService;
-        this.bilanService = bilanService;
         this.appState = appState;
         this.sessionManager = sessionManager;
     }
@@ -82,19 +78,30 @@ public class VentesController {
         LocalDate debut = fin.minusDays(30);
         UiFeedback.executer(
             () -> {
-                List<Vente> ventes = bilanService.historique(debut, fin);
+                Integer id = referenceVente(texte);
+                List<Vente> ventes = id == null
+                    ? venteService.rechercherVentes(null, texte, debut, fin)
+                    : venteService.rechercherVentes(id, null, null, null);
                 List<Client> clients = clientService.rechercher(texte);
                 ArbreSelection.remplir(
                     arbreSelection,
                     "Résultats",
                     List.of(
-                        ArbreSelection.categorie("Ventes récentes", ventes),
+                        ArbreSelection.categorie(id == null ? "Ventes récentes" : "Vente recherchée", ventes),
                         ArbreSelection.categorie("Clients", clients)
                     )
                 );
             },
             () -> resultatLabel.setText("Recherche terminée.")
         );
+    }
+
+    private Integer referenceVente(String texte) {
+        try {
+            return Integer.valueOf(texte);
+        } catch (NumberFormatException exception) {
+            return null;
+        }
     }
 
     private void selectionner(Object valeur) {
@@ -124,27 +131,36 @@ public class VentesController {
             ));
             return;
         }
-        if (appState.getPanier().estVide()) {
+        if (appState.getPanier().getLignes().isEmpty()) {
             UiFeedback.erreur(new DonneeInvalideException("Le panier est vide."));
             return;
         }
 
         Integer clientId = UiFeedback.entierOptionnel(clientIdField);
         Panier panier = appState.getPanier();
-        UiFeedback.executer(
-            () -> {
-                Vente vente = venteService.validerVente(panier, utilisateur.getId(), clientId);
-                appState.setDerniereVente(vente);
-                appState.setVenteSelectionnee(vente);
-                Ticket ticket = ticketService.genererTicket(vente);
-                ticketLabel.setText(formatTicket(ticket));
-            },
-            () -> {
-                panier.vider();
-                resultatLabel.setText("Vente validée. Le panier a été vidé.");
-                actualiserPanier();
-            }
-        );
+        Vente vente;
+        String erreurTicket = null;
+        try {
+            vente = venteService.validerVente(panier, utilisateur.getId(), clientId);
+        } catch (VenteValideeSansTicketException exception) {
+            vente = exception.getVente();
+            erreurTicket = exception.getMessage();
+        } catch (RuntimeException exception) {
+            UiFeedback.erreur(exception);
+            return;
+        }
+
+        appState.setDerniereVente(vente);
+        appState.setVenteSelectionnee(vente);
+        panier.vider();
+        actualiserPanier();
+        if (erreurTicket == null) {
+            afficherTicket(vente);
+            resultatLabel.setText("Vente validée. Le panier a été vidé.");
+        } else {
+            ticketLabel.setText("Ticket indisponible pour la vente n° " + vente.getId() + ".");
+            resultatLabel.setText(erreurTicket);
+        }
     }
 
     @FXML
@@ -176,23 +192,26 @@ public class VentesController {
         }
 
         UiFeedback.executer(
-            () -> ticketLabel.setText(formatTicket(ticketService.genererTicket(vente))),
-            () -> resultatLabel.setText("Ticket généré.")
+            () -> ticketService.reimprimerTicket(vente.getId()),
+            () -> {
+                afficherTicket(vente);
+                resultatLabel.setText("Ticket affiché.");
+            }
         );
     }
 
     private void actualiserPanier() {
         Panier panier = appState.getPanier();
         panierResumeLabel.setText(panier.getLignes().stream()
-            .map(ligne -> ligne.produit().getNom() + " × " + ligne.quantite())
+            .map(ligne -> ligne.getNom() + " × " + ligne.getQuantite())
             .collect(Collectors.joining(" | ", "[ ", " ]")));
         montantLabel.setText(panier.calculerTotal().toPlainString());
     }
 
-    private String formatTicket(Ticket ticket) {
-        return "Ticket n° " + ticket.getVenteId()
-            + " — " + ticket.getDate()
-            + " — " + ticket.getLignes()
-            + " — total : " + ticket.getTotal().toPlainString();
+    private void afficherTicket(Vente vente) {
+        ticketLabel.setText("Ticket de la vente n° " + vente.getId()
+            + " — " + vente.getDateVente()
+            + " — " + vente.getLignes().size() + " ligne(s)"
+            + " — total : " + vente.getMontantTotal().toPlainString());
     }
 }

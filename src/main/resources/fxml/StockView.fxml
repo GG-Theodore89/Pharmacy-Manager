@@ -3,7 +3,6 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -22,7 +21,7 @@
     <top>
         <VBox styleClass="page-header">
             <Label text="Stock et lots" styleClass="page-title"/>
-            <Label text="Stock vendable calculé à partir des lots non périmés — prélèvement FEFO"
+            <Label text="Stock vendable calculé à partir des lots non périmés"
                    styleClass="page-subtitle"/>
         </VBox>
     </top>
@@ -91,7 +90,7 @@
                                     <columns>
                                         <TableColumn fx:id="lotIdCol" text="N° lot" prefWidth="70.0"/>
                                         <TableColumn fx:id="numeroLotCol" text="Numéro" prefWidth="140.0"/>
-                                        <TableColumn fx:id="receptionCol" text="Réception" prefWidth="130.0"/>
+                                        <TableColumn fx:id="receptionCol" text="N° réception" prefWidth="130.0"/>
                                         <TableColumn fx:id="peremptionCol" text="Péremption" prefWidth="130.0"/>
                                         <TableColumn fx:id="initialeCol" text="Initiale" prefWidth="90.0"/>
                                         <TableColumn fx:id="disponibleCol" text="Disponible" prefWidth="100.0"/>
@@ -100,19 +99,6 @@
                                         <Label text="Aucun lot affiché"/>
                                     </placeholder>
                                 </TableView>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Mouvements de stock" styleClass="card-heading"/>
-                                <HBox spacing="10.0">
-                                    <Button text="Prélever (FEFO)" onAction="#handlePrelever"
-                                            styleClass="primary-button"/>
-                                    <Button text="Restituer la vente sélectionnée" onAction="#handleRestituer"
-                                            styleClass="secondary-button"/>
-                                </HBox>
-                                <Label fx:id="venteLabel" styleClass="value-label" wrapText="true"/>
-                                <Label text="Lots prélevés" styleClass="field-caption"/>
-                                <ListView fx:id="prelevementList" prefHeight="130.0"/>
                             </VBox>
                         </VBox>
                     </content>

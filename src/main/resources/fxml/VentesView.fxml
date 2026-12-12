@@ -81,7 +81,7 @@
                                                promptText="Sélectionnez une vente dans l'arbre"
                                                prefWidth="210.0" styleClass="id-field"/>
                                     <Label text="Motif"/>
-                                    <TextField fx:id="motifField" promptText="Facultatif" prefWidth="220.0"/>
+                                    <TextField fx:id="motifField" promptText="Obligatoire" prefWidth="220.0"/>
                                     <Button text="Annuler la vente" onAction="#handleAnnulerVente"
                                             styleClass="danger-button"/>
                                 </HBox>
@@ -91,7 +91,7 @@
                                 <Label text="Ticket de la dernière vente" styleClass="card-heading"/>
                                 <Label fx:id="ticketLabel" styleClass="value-label" wrapText="true"/>
                                 <HBox spacing="10.0">
-                                    <Button text="Générer le ticket" onAction="#handleGenererTicket"
+                                    <Button text="Réafficher le ticket" onAction="#handleGenererTicket"
                                             styleClass="secondary-button"/>
                                 </HBox>
                             </VBox>

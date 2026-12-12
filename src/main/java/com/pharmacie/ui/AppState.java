@@ -1,6 +1,6 @@
 package com.pharmacie.ui;
 
-import com.pharmacie.dto.Panier;
+import com.pharmacie.model.Panier;
 import com.pharmacie.model.Vente;
 
 public final class AppState {
@@ -29,3 +29,4 @@ public final class AppState {
         this.venteSelectionnee = venteSelectionnee;
     }
 }
+

@@ -1,6 +1,7 @@
 package com.pharmacie.ui.controller;
 
 import com.pharmacie.dto.Alerte;
+import com.pharmacie.model.Lot;
 import com.pharmacie.service.AlerteService;
 import com.pharmacie.service.TypeAlerte;
 import javafx.collections.FXCollections;
@@ -40,9 +41,18 @@ public class AlertesController {
             @Override
             protected void updateItem(Alerte alerte, boolean vide) {
                 super.updateItem(alerte, vide);
-                setText(vide || alerte == null ? null : alerte.toString());
+                setWrapText(true);
+                setText(vide || alerte == null ? null : formater(alerte));
             }
         });
+    }
+
+    private String formater(Alerte alerte) {
+        String texte = alerte.getTypeAlert() + " — " + alerte.getProduit().getNom()
+            + " — " + alerte.getMessage() + " — Quantité : " + alerte.getQuantite();
+        Lot lot = alerte.getLot();
+        return lot == null ? texte : texte
+            + " — Lot " + lot.getNumeroLot() + " — Péremption : " + lot.getDatePeremption();
     }
 
     @FXML

@@ -1,6 +1,7 @@
 package com.pharmacie.ui.controller;
 
-import com.pharmacie.dto.Panier;
+import com.pharmacie.model.Panier;
+import com.pharmacie.model.LignePanier;
 import com.pharmacie.exception.DonneeInvalideException;
 import com.pharmacie.model.Produit;
 import com.pharmacie.security.SessionManager;
@@ -9,6 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -29,11 +31,11 @@ public class PanierController {
     @FXML private Label utilisateurLabel;
     @FXML private Label totalLabel;
     @FXML private Label messageLabel;
-    @FXML private TableView<Panier.LignePanier> panierTable;
-    @FXML private TableColumn<Panier.LignePanier, String> produitCol;
-    @FXML private TableColumn<Panier.LignePanier, Integer> quantiteCol;
-    @FXML private TableColumn<Panier.LignePanier, Object> prixCol;
-    @FXML private TableColumn<Panier.LignePanier, Object> sousTotalCol;
+    @FXML private TableView<LignePanier> panierTable;
+    @FXML private TableColumn<LignePanier, String> produitCol;
+    @FXML private TableColumn<LignePanier, Integer> quantiteCol;
+    @FXML private TableColumn<LignePanier, Object> prixCol;
+    @FXML private TableColumn<LignePanier, Object> sousTotalCol;
 
     public PanierController(Panier panier,
                             ProduitService produitService,
@@ -50,24 +52,39 @@ public class PanierController {
             ? "Aucun utilisateur connecté."
             : "Préparateur : " + utilisateur.getPrenom() + " " + utilisateur.getNom());
 
-        produitCol.setCellValueFactory(données ->
-            new ReadOnlyObjectWrapper<>(données.getValue().produit().getNom()));
-        quantiteCol.setCellValueFactory(données ->
-            new ReadOnlyObjectWrapper<>(données.getValue().quantite()));
-        prixCol.setCellValueFactory(données ->
-            new ReadOnlyObjectWrapper<>(données.getValue().produit().getPrixVente()));
-        sousTotalCol.setCellValueFactory(données ->
-            new ReadOnlyObjectWrapper<>(données.getValue().produit().getPrixVente()
-                .multiply(java.math.BigDecimal.valueOf(données.getValue().quantite()))));
+        produitsCombo.setCellFactory(liste -> celluleProduit());
+        produitsCombo.setButtonCell(celluleProduit());
+
+        produitCol.setCellValueFactory(data ->
+            new ReadOnlyObjectWrapper<>(data.getValue().getNom()));
+
+        quantiteCol.setCellValueFactory(data ->
+            new ReadOnlyObjectWrapper<>(data.getValue().getQuantite()));
+
+        prixCol.setCellValueFactory(data ->
+            new ReadOnlyObjectWrapper<>(data.getValue().getPrixUnitaire()));
+
+        sousTotalCol.setCellValueFactory(data ->
+            new ReadOnlyObjectWrapper<>(data.getValue().getSousTotal()));
 
         panierTable.getSelectionModel().selectedItemProperty().addListener(
             (observable, ancien, ligne) -> {
                 if (ligne != null) {
-                    nouvelleQuantiteField.setText(String.valueOf(ligne.quantite()));
+                    nouvelleQuantiteField.setText(String.valueOf(ligne.getQuantite()));
                 }
             }
         );
         miseAJour();
+    }
+
+    private ListCell<Produit> celluleProduit() {
+        return new ListCell<>() {
+            @Override
+            protected void updateItem(Produit produit, boolean vide) {
+                super.updateItem(produit, vide);
+                setText(vide || produit == null ? null : produit.getNom());
+            }
+        };
     }
 
     @FXML
@@ -96,7 +113,7 @@ public class PanierController {
 
         int quantite = UiFeedback.entier(quantiteField, "La quantité");
         UiFeedback.executer(
-            () -> panier.ajouterProduit(produit, quantite),
+            () -> panier.ajouterProduit(new LignePanier(produit.getId(), produit.getNom(), quantite, produit.getPrixVente())),
             () -> {
                 messageLabel.setText(quantite + " × " + produit.getNom() + " ajouté(s).");
                 miseAJour();
@@ -106,7 +123,7 @@ public class PanierController {
 
     @FXML
     private void handleModifierQuantite() {
-        Panier.LignePanier ligne = panierTable.getSelectionModel().getSelectedItem();
+        LignePanier ligne = panierTable.getSelectionModel().getSelectedItem();
         if (ligne == null) {
             UiFeedback.erreur(new DonneeInvalideException(
                 "Sélectionnez une ligne du panier."
@@ -116,7 +133,7 @@ public class PanierController {
 
         int quantite = UiFeedback.entier(nouvelleQuantiteField, "La quantité");
         UiFeedback.executer(
-            () -> panier.modifierQuantite(ligne.produit().getId(), quantite),
+            () -> panier.modifierQuantite(ligne.getProduitId(), quantite),
             () -> {
                 messageLabel.setText("Quantité mise à jour.");
                 miseAJour();
@@ -126,7 +143,7 @@ public class PanierController {
 
     @FXML
     private void handleRetirer() {
-        Panier.LignePanier ligne = panierTable.getSelectionModel().getSelectedItem();
+        LignePanier ligne = panierTable.getSelectionModel().getSelectedItem();
         if (ligne == null) {
             UiFeedback.erreur(new DonneeInvalideException(
                 "Sélectionnez une ligne du panier."
@@ -135,7 +152,7 @@ public class PanierController {
         }
 
         UiFeedback.executer(
-            () -> panier.retirerProduit(ligne.produit().getId()),
+            () -> panier.supprimerProduit(ligne.getProduitId()),
             () -> {
                 messageLabel.setText("Produit retiré du panier.");
                 miseAJour();
@@ -159,3 +176,4 @@ public class PanierController {
         totalLabel.setText(panier.calculerTotal().toPlainString());
     }
 }
+

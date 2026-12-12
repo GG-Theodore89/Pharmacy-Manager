@@ -49,7 +49,10 @@ public class BilansController {
                 : String.valueOf(valeur),
             valeur -> {
                 if (valeur instanceof Vente vente) {
-                    selectionnerVente(vente);
+                    UiFeedback.executer(
+                        () -> selectionnerVente(bilanService.detailVente(vente.getId())),
+                        () -> messageLabel.setText("Vente n° " + vente.getId() + " sélectionnée.")
+                    );
                 }
             }
         );
@@ -59,7 +62,6 @@ public class BilansController {
         appState.setVenteSelectionnee(vente);
         venteIdField.setText(String.valueOf(vente.getId()));
         afficherDetail(vente);
-        messageLabel.setText("Vente n° " + vente.getId() + " sélectionnée.");
     }
 
     @FXML
@@ -79,7 +81,7 @@ public class BilansController {
     private void handleDetailVente() {
         int id = UiFeedback.entier(venteIdField, "L'identifiant de la vente");
         UiFeedback.executer(
-            () -> afficherDetail(bilanService.detailVente(id)),
+            () -> selectionnerVente(bilanService.detailVente(id)),
             () -> messageLabel.setText("Détail de la vente n° " + id + " affiché.")
         );
     }
@@ -122,9 +124,9 @@ public class BilansController {
                 + " — " + vente.getDateVente()
                 + " — statut : " + vente.getStatut()
                 + " — montant : " + vente.getMontantTotal().toPlainString()
-                + " — " + (vente.getClient() == null
+                + " — " + (vente.getClientId() == null
                     ? "client anonyme"
-                    : vente.getClient().getPrenom() + " " + vente.getClient().getNom())
+                    : "client n° " + vente.getClientId())
                 + " — lignes : " + lignes
         );
     }

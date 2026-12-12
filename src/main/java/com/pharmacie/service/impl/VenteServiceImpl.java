@@ -10,6 +10,7 @@ import com.pharmacie.config.DatabaseConnection;
 import com.pharmacie.dao.LigneVenteDao;
 import com.pharmacie.dao.VenteDao;
 import com.pharmacie.dao.VenteLotDao;
+import com.pharmacie.exception.VenteValideeSansTicketException;
 import com.pharmacie.model.LignePanier;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Panier;
@@ -48,6 +49,12 @@ public class VenteServiceImpl implements VenteService {
     this.ticketService = ticketService;
     }
 
+    private StockService stockDansTransaction(Connection conn) {
+        return stockService instanceof StockServiceImpl stock
+            ? stock.pourTransaction(conn)
+            : stockService;
+    }
+
     @Override
 public Vente validerVente(Panier panier, int utilisateur_id, Integer client_id) {
 
@@ -78,9 +85,11 @@ public Vente validerVente(Panier panier, int utilisateur_id, Integer client_id) 
     );
 
     // 5. Démarrer une transaction
+    boolean commitEffectue = false;
     try (Connection conn = databaseConnection.getConnection()) {
 
         conn.setAutoCommit(false);
+        StockService stockVente = stockDansTransaction(conn);
 
         try {
             // Enregistrer la vente
@@ -99,7 +108,7 @@ public Vente validerVente(Panier panier, int utilisateur_id, Integer client_id) 
                 );
 
                 // Prélever les lots selon FEFO
-                List<VenteLot> preleves = stockService.prelever(
+                List<VenteLot> preleves = stockVente.prelever(
                     ligne.getProduitId(), ligne.getQuantite()
                 );
 
@@ -134,6 +143,7 @@ public Vente validerVente(Panier panier, int utilisateur_id, Integer client_id) 
 
             // Confirmer la transaction
             conn.commit();
+            commitEffectue = true;
 
         } catch (Exception e) {
 
@@ -144,11 +154,13 @@ public Vente validerVente(Panier panier, int utilisateur_id, Integer client_id) 
                 e.addSuppressed(rollbackException);
             }
 
-            // Restituer les quantités déjà prélevées
-            try {
-                stockService.restituer(vente);
-            } catch (Exception restitutionException) {
-                e.addSuppressed(restitutionException);
+            // Seul le stock hors JDBC a besoin d'une compensation après le rollback.
+            if (stockVente == stockService) {
+                try {
+                    stockService.restituer(vente);
+                } catch (Exception restitutionException) {
+                    e.addSuppressed(restitutionException);
+                }
             }
 
             throw new RuntimeException(
@@ -157,13 +169,20 @@ public Vente validerVente(Panier panier, int utilisateur_id, Integer client_id) 
         }
 
     } catch (SQLException e) {
+        if (commitEffectue) {
+            throw new VenteValideeSansTicketException(vente, e);
+        }
         throw new RuntimeException(
             "Erreur lors de la connexion à la base de données.", e
         );
     }
 
     // 6. Générer le ticket après confirmation de la vente
-    ticketService.genererTicket(vente.getId());
+    try {
+        ticketService.genererTicket(vente.getId());
+    } catch (RuntimeException e) {
+        throw new VenteValideeSansTicketException(vente, e);
+    }
 
     // 7. Retourner la vente
     return vente;
@@ -209,6 +228,7 @@ public void annulerVente(
     try (Connection conn = databaseConnection.getConnection()) {
 
         conn.setAutoCommit(false);
+        StockService stockVente = stockDansTransaction(conn);
 
         try {
             // 5. Mettre à jour le statut de la vente
@@ -220,7 +240,7 @@ public void annulerVente(
             );
 
             // 6. Restituer le stock
-            stockService.restituer(vente);
+            stockVente.restituer(vente);
 
             // 7. Confirmer la transaction
             conn.commit();

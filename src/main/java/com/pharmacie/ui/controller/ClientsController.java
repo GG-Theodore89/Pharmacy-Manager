@@ -21,12 +21,15 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class ClientsController {
 
     private final ClientService clientService;
     private final AppState appState;
+    private Client clientSelectionne;
 
     @FXML private TextField nomField;
     @FXML private TextField prenomField;
@@ -104,7 +107,7 @@ public class ClientsController {
 
     @FXML
     private void handleAjouter() {
-        ClientForm formulaire = formulaire();
+        ClientForm formulaire = formulaire(null);
         UiFeedback.executer(
             () -> clientService.ajouter(formulaire),
             () -> {
@@ -118,9 +121,9 @@ public class ClientsController {
     @FXML
     private void handleModifier() {
         int id = UiFeedback.entier(idField, "L'identifiant");
-        ClientForm formulaire = formulaire();
+        ClientForm formulaire = formulaire(clientSelectionne);
         UiFeedback.executer(
-            () -> clientService.modifier(id, formulaire),
+            () -> clientSelectionne = clientService.modifier(id, formulaire),
             () -> {
                 messageLabel.setText("Client n° " + id + " modifié.");
                 handleRechercher();
@@ -175,6 +178,7 @@ public class ClientsController {
 
     @FXML
     private void handleEffacer() {
+        clientSelectionne = null;
         nomField.clear();
         prenomField.clear();
         adresseField.clear();
@@ -187,16 +191,26 @@ public class ClientsController {
         messageLabel.setText("");
     }
 
-    private ClientForm formulaire() {
+    private ClientForm formulaire(Client original) {
         return new ClientForm(
-            UiFeedback.texte(nomField),
-            UiFeedback.texte(prenomField),
-            UiFeedback.texte(adresseField),
-            UiFeedback.texte(telephoneField),
-            UiFeedback.texte(emailField),
-            UiFeedback.texte(ordonanceField),
-            actifCheckBox.isSelected()
+            texteFormulaire(nomField, original, Client::getNom),
+            texteFormulaire(prenomField, original, Client::getPrenom),
+            texteFormulaire(adresseField, original, Client::getAdresse),
+            texteFormulaire(telephoneField, original, Client::getTelephone),
+            texteFormulaire(emailField, original, Client::getEmail),
+            actifCheckBox.isSelected(),
+            texteFormulaire(ordonanceField, original, Client::getOrdonence)
         );
+    }
+
+    private String texteFormulaire(TextField champ, Client original, Function<Client, String> valeur) {
+        if (original != null) {
+            String ancienneValeur = valeur.apply(original);
+            if (Objects.toString(champ.getText(), "").equals(Objects.toString(ancienneValeur, ""))) {
+                return ancienneValeur;
+            }
+        }
+        return UiFeedback.texte(champ);
     }
 
     private void afficherHistorique(List<Vente> ventes) {
@@ -220,9 +234,14 @@ public class ClientsController {
     }
 
     private void remplirFormulaire(Client client) {
+        clientSelectionne = client;
         idField.setText(String.valueOf(client.getId()));
         nomField.setText(client.getNom());
         prenomField.setText(client.getPrenom());
         adresseField.setText(client.getAdresse());
+        telephoneField.setText(client.getTelephone());
+        emailField.setText(client.getEmail());
+        ordonanceField.setText(client.getOrdonence());
+        actifCheckBox.setSelected(client.isActif());
     }
 }

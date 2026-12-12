@@ -1,16 +1,19 @@
 package com.pharmacie.ui.controller;
 
-import com.pharmacie.dto.Ticket;
 import com.pharmacie.exception.DonneeInvalideException;
 import com.pharmacie.model.Vente;
+import com.pharmacie.service.BilanService;
 import com.pharmacie.service.TicketService;
 import com.pharmacie.ui.AppState;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
+import java.util.stream.Collectors;
+
 public class TicketsController {
 
     private final TicketService ticketService;
+    private final BilanService bilanService;
     private final AppState appState;
 
     @FXML private Label venteLabel;
@@ -20,14 +23,18 @@ public class TicketsController {
     @FXML private Label lignesLabel;
     @FXML private Label totalLabel;
 
-    public TicketsController(TicketService ticketService, AppState appState) {
+    public TicketsController(TicketService ticketService, BilanService bilanService, AppState appState) {
         this.ticketService = ticketService;
+        this.bilanService = bilanService;
         this.appState = appState;
     }
 
     @FXML
     private void initialize() {
-        Vente vente = venteSelectionnee();
+        afficherVenteSelectionnee(venteSelectionnee());
+    }
+
+    private void afficherVenteSelectionnee(Vente vente) {
         venteLabel.setText(vente == null
             ? "Aucune vente sélectionnée. Validez ou sélectionnez une vente."
             : "Vente n° " + vente.getId() + " — " + vente.getStatut()
@@ -45,7 +52,12 @@ public class TicketsController {
         }
 
         UiFeedback.executer(
-            () -> afficher(ticketService.genererTicket(vente)),
+            () -> {
+                Vente detail = bilanService.detailVente(vente.getId());
+                ticketService.genererTicket(vente.getId());
+                afficherVenteSelectionnee(detail);
+                afficher(detail);
+            },
             () -> messageLabel.setText("Ticket généré pour la vente n° " + vente.getId() + ".")
         );
     }
@@ -56,10 +68,14 @@ public class TicketsController {
             : appState.getDerniereVente();
     }
 
-    private void afficher(Ticket ticket) {
-        numeroLabel.setText(String.valueOf(ticket.getVenteId()));
-        dateLabel.setText(String.valueOf(ticket.getDate()));
-        lignesLabel.setText(ticket.getLignes());
-        totalLabel.setText(ticket.getTotal().toPlainString());
+    private void afficher(Vente vente) {
+        numeroLabel.setText(String.valueOf(vente.getId()));
+        dateLabel.setText(String.valueOf(vente.getDateVente()));
+        lignesLabel.setText(vente.getLignes().stream()
+            .map(ligne -> (ligne.getNomProduit() == null
+                ? "Produit n° " + ligne.getProduitId()
+                : ligne.getNomProduit()) + " × " + ligne.getQuantite())
+            .collect(Collectors.joining(" | ")));
+        totalLabel.setText(vente.getMontantTotal().toPlainString());
     }
 }
