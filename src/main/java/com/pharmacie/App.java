@@ -8,6 +8,7 @@ import com.pharmacie.dao.ProduitDao;
 import com.pharmacie.dao.UtilisateurDao;
 import com.pharmacie.dao.VenteDao;
 import com.pharmacie.dao.jdbc.ClientDaoJdbc;
+import com.pharmacie.dao.jdbc.FournisseurDaoJdbc;
 import com.pharmacie.dao.jdbc.LigneVenteDaoJdbc;
 import com.pharmacie.dao.jdbc.LotDaoJdbc;
 import com.pharmacie.dao.jdbc.ProduitDaoJdbc;
@@ -22,6 +23,7 @@ import com.pharmacie.service.impl.AlerteServiceImpl;
 import com.pharmacie.service.impl.AuthServiceImpl;
 import com.pharmacie.service.impl.BilanServiceImpl;
 import com.pharmacie.service.impl.ClientServiceImpl;
+import com.pharmacie.service.impl.FournisseurServiceImpl;
 import com.pharmacie.service.impl.ProduitServiceImpl;
 import com.pharmacie.service.impl.StockServiceImpl;
 import com.pharmacie.service.impl.TicketServiceImpl;
@@ -35,6 +37,7 @@ import com.pharmacie.ui.controller.AuthController;
 import com.pharmacie.ui.controller.BilansController;
 import com.pharmacie.ui.controller.ClientsController;
 import com.pharmacie.ui.controller.CompteController;
+import com.pharmacie.ui.controller.FournisseursController;
 import com.pharmacie.ui.controller.MainController;
 import com.pharmacie.ui.controller.PanierController;
 import com.pharmacie.ui.controller.ProduitsController;
@@ -66,7 +69,7 @@ public class App extends Application implements PageNavigator {
     private SessionManager sessionManager;
     private AppState appState;
     private TabPane workspace;
-    private Connection stockConnection;
+    private Connection catalogueConnection;
 
     @Override
     public void start(Stage stage) throws SQLException {
@@ -79,8 +82,8 @@ public class App extends Application implements PageNavigator {
         LigneVenteDao ligneVenteDao = new LigneVenteDaoJdbc(database, venteLotDao);
         VenteDao venteDao = new VenteDaoJdbc(database, ligneVenteDao);
         ProduitDao produitDao = new ProduitDaoJdbc(database);
-        stockConnection = database.getConnection();
-        LotDao lotDao = new LotDaoJdbc(stockConnection);
+        catalogueConnection = database.getConnection();
+        LotDao lotDao = new LotDaoJdbc(catalogueConnection);
         StockService stockService = new StockServiceImpl(lotDao);
         TicketService ticketService = new TicketServiceImpl(venteDao);
 
@@ -90,6 +93,7 @@ public class App extends Application implements PageNavigator {
         services.setBilanService(new BilanServiceImpl(venteDao));
         services.setProduitService(new ProduitServiceImpl(produitDao));
         services.setClientService(new ClientServiceImpl(new ClientDaoJdbc(database)));
+        services.setFournisseurService(new FournisseurServiceImpl(new FournisseurDaoJdbc(catalogueConnection)));
         services.configurerApprovisionnements(database, produitDao);
         services.setStockService(stockService);
         services.setAlerteService(new AlerteServiceImpl(lotDao, produitDao, stockService));
@@ -111,8 +115,8 @@ public class App extends Application implements PageNavigator {
 
     @Override
     public void stop() throws SQLException {
-        if (stockConnection != null) {
-            stockConnection.close();
+        if (catalogueConnection != null) {
+            catalogueConnection.close();
         }
     }
 
@@ -201,6 +205,9 @@ public class App extends Application implements PageNavigator {
             return new StockController(
                 services.getStockService(), services.getProduitService()
             );
+        }
+        if (type == FournisseursController.class) {
+            return new FournisseursController(services.getFournisseurService());
         }
         if (type == ApprovisionnementsController.class) {
             return new ApprovisionnementsController(

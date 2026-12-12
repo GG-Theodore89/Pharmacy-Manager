@@ -12,6 +12,7 @@ import com.pharmacie.service.ApprovisionnementService;
 import com.pharmacie.service.AuthService;
 import com.pharmacie.service.BilanService;
 import com.pharmacie.service.ClientService;
+import com.pharmacie.service.FournisseurService;
 import com.pharmacie.service.ProduitService;
 import com.pharmacie.service.StockService;
 import com.pharmacie.service.TicketService;
@@ -33,6 +34,7 @@ public final class Services {
     private VenteService venteService = indisponible(VenteService.class);
     private TicketService ticketService = indisponible(TicketService.class);
     private ClientService clientService = indisponible(ClientService.class);
+    private FournisseurService fournisseurService = indisponible(FournisseurService.class);
     private AlerteService alerteService = indisponible(AlerteService.class);
     private BilanService bilanService = indisponible(BilanService.class);
 
@@ -169,6 +171,14 @@ public final class Services {
 
     public void setClientService(ClientService clientService) {
         this.clientService = clientService;
+    }
+
+    public FournisseurService getFournisseurService() {
+        return fournisseurService;
+    }
+
+    public void setFournisseurService(FournisseurService fournisseurService) {
+        this.fournisseurService = fournisseurService;
     }
 
     public AlerteService getAlerteService() {

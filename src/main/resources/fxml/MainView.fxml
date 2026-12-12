@@ -58,6 +58,8 @@
                     </Menu>
                     <Menu text="Opérations">
                         <items>
+                            <MenuItem text="Fournisseurs" userData="FOURNISSEURS"
+                                      onAction="#handleOpenPage"/>
                             <MenuItem text="Approvisionnements" userData="APPROVISIONNEMENTS"
                                       onAction="#handleOpenPage"/>
                             <MenuItem text="Panier" userData="PANIER"
