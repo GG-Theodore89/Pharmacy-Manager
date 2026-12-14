@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmacie.ui.controller.StockWorkspaceController"
+            styleClass="page-root">
+    <top>
+        <VBox styleClass="page-header">
+            <Label text="Stock" styleClass="page-title"/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="stockTabs" tabClosingPolicy="UNAVAILABLE" styleClass="stock-tabs">
+            <tabs>
+                <Tab fx:id="produitsTab" text="Produits">
+                    <content><fx:include fx:id="produits" source="ProduitsView.fxml"/></content>
+                </Tab>
+                <Tab fx:id="lotsTab" text="Lots">
+                    <content><fx:include fx:id="lots" source="StockView.fxml"/></content>
+                </Tab>
+                <Tab fx:id="approvisionnementsTab" text="Approvisionnements">
+                    <content><fx:include fx:id="approvisionnements" source="ApprovisionnementsView.fxml"/></content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+</BorderPane>

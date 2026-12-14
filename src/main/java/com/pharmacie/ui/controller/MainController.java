@@ -50,8 +50,6 @@ public class MainController {
 
     public void afficher(Page page, Parent contenu) {
         Page rubrique = switch (page) {
-            case PRODUITS -> Page.STOCK;
-            case APPROVISIONNEMENTS -> Page.FOURNISSEURS;
             case PANIER -> Page.ACCUEIL;
             case VENTES, TICKETS -> Page.BILANS;
             default -> page;

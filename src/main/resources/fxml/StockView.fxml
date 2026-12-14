@@ -1,109 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.TreeView?>
-<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21"
+<ScrollPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.pharmacie.ui.controller.StockController"
-            styleClass="page-root">
+            fitToWidth="true" fitToHeight="true" styleClass="page-scroll">
+    <content>
+        <VBox spacing="14.0" styleClass="stock-content">
+            <VBox spacing="10.0" styleClass="dashboard-card">
+                <Label text="Consultation des lots" styleClass="dashboard-heading"/>
+                <HBox spacing="8.0">
+                    <TextField fx:id="rechercheLotsField" promptText="Nom du produit" accessibleText="Nom du produit"
+                               onAction="#actualiser" HBox.hgrow="ALWAYS"/>
+                    <Button text="Rechercher" onAction="#actualiser" styleClass="secondary-button"/>
+                </HBox>
+                <HBox spacing="10.0">
+                    <ComboBox fx:id="produitLotsCombo" promptText="Sélectionner un produit" accessibleText="Produit"
+                              HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#handleChoisirProduit"/>
+                    <ComboBox fx:id="filtreLotsCombo" accessibleText="État du lot" onAction="#handleFiltrerLots"/>
+                </HBox>
+                <FlowPane hgap="8.0" vgap="8.0" rowValignment="CENTER">
+                    <Label text="Stock vendable" styleClass="field-caption"/>
+                    <Label fx:id="stockLabel" text="—" styleClass="metric-label"/>
+                    <TextField fx:id="quantiteField" promptText="Quantité" prefColumnCount="6" accessibleText="Quantité à vérifier"/>
+                    <Button text="Vérifier la disponibilité" onAction="#handleVerifierDisponibilite"
+                            styleClass="secondary-button"/>
+                    <Label fx:id="disponibiliteLabel" styleClass="value-label"/>
+                </FlowPane>
+            </VBox>
 
-    <top>
-        <VBox styleClass="page-header">
-            <Label text="Stock et lots" styleClass="page-title"/>
-            <Label text="Stock vendable calculé à partir des lots non périmés"
-                   styleClass="page-subtitle"/>
+            <TableView fx:id="lotsTable" prefHeight="270.0" VBox.vgrow="ALWAYS" styleClass="dashboard-table">
+                <columns>
+                    <TableColumn fx:id="produitCol" text="Produit" minWidth="80.0" prefWidth="120.0"/>
+                    <TableColumn fx:id="numeroLotCol" text="N° de lot" minWidth="80.0" prefWidth="88.0"/>
+                    <TableColumn fx:id="disponibleCol" text="Disponible" minWidth="71.0" prefWidth="77.0"/>
+                    <TableColumn fx:id="initialeCol" text="Reçue" minWidth="52.0" prefWidth="59.0"/>
+                    <TableColumn fx:id="peremptionCol" text="Péremption" minWidth="90.0" prefWidth="96.0"/>
+                    <TableColumn fx:id="receptionCol" text="Réception" minWidth="70.0" prefWidth="74.0"/>
+                    <TableColumn fx:id="etatLotCol" text="État" minWidth="120.0" prefWidth="130.0"/>
+                </columns>
+                <placeholder><Label text="Aucun lot pour cette sélection"/></placeholder>
+            </TableView>
         </VBox>
-    </top>
-
-    <center>
-        <SplitPane dividerPositions="0.3" styleClass="selection-split">
-            <items>
-                <VBox spacing="10.0" styleClass="selection-pane">
-                    <padding>
-                        <Insets top="20.0" right="14.0" bottom="20.0" left="20.0"/>
-                    </padding>
-                    <Label text="Rechercher un produit" styleClass="card-heading"/>
-                    <TextField fx:id="rechercheField" promptText="Nom du produit"/>
-                    <HBox spacing="8.0">
-                        <Button text="Rechercher" onAction="#handleRechercher"
-                                styleClass="primary-button"/>
-                        <Button text="Tout afficher" onAction="#handleAfficherTous"
-                                styleClass="secondary-button"/>
-                    </HBox>
-                    <TreeView fx:id="arbreProduits" VBox.vgrow="ALWAYS"
-                              styleClass="selection-tree"/>
-                </VBox>
-
-                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll">
-                    <content>
-                        <VBox spacing="18.0" styleClass="page-content">
-                            <padding>
-                                <Insets top="24.0" right="28.0" bottom="28.0" left="28.0"/>
-                            </padding>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Consultation du stock" styleClass="card-heading"/>
-                                <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                    <Label text="Produit sélectionné"/>
-                                    <TextField fx:id="produitIdField" editable="false"
-                                               promptText="Sélectionnez dans l'arbre"
-                                               prefWidth="180.0" styleClass="id-field"/>
-                                    <Label text="Quantité"/>
-                                    <TextField fx:id="quantiteField" promptText="0" prefWidth="90.0"/>
-                                </HBox>
-                                <HBox spacing="10.0">
-                                    <Button text="Calculer le stock" onAction="#handleCalculerStock"
-                                            styleClass="primary-button"/>
-                                    <Button text="Vérifier la disponibilité"
-                                            onAction="#handleVerifierDisponibilite"
-                                            styleClass="secondary-button"/>
-                                    <Button text="Voir les lots" onAction="#handleChargerLots"
-                                            styleClass="secondary-button"/>
-                                </HBox>
-                                <HBox spacing="24.0">
-                                    <VBox spacing="4.0">
-                                        <Label text="Stock disponible" styleClass="field-caption"/>
-                                        <Label fx:id="stockLabel" text="—" styleClass="metric-label"/>
-                                    </VBox>
-                                    <VBox spacing="4.0">
-                                        <Label text="Disponibilité" styleClass="field-caption"/>
-                                        <Label fx:id="disponibiliteLabel" text="—" styleClass="metric-label"/>
-                                    </VBox>
-                                </HBox>
-                                <Label fx:id="messageLabel" styleClass="inline-message" wrapText="true"/>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Lots du produit" styleClass="card-heading"/>
-                                <TableView fx:id="lotsTable" prefHeight="230.0">
-                                    <columns>
-                                        <TableColumn fx:id="lotIdCol" text="N° lot" prefWidth="70.0"/>
-                                        <TableColumn fx:id="numeroLotCol" text="Numéro" prefWidth="140.0"/>
-                                        <TableColumn fx:id="receptionCol" text="N° réception" prefWidth="130.0"/>
-                                        <TableColumn fx:id="peremptionCol" text="Péremption" prefWidth="130.0"/>
-                                        <TableColumn fx:id="initialeCol" text="Initiale" prefWidth="90.0"/>
-                                        <TableColumn fx:id="disponibleCol" text="Disponible" prefWidth="100.0"/>
-                                    </columns>
-                                    <placeholder>
-                                        <Label text="Aucun lot affiché"/>
-                                    </placeholder>
-                                </TableView>
-                            </VBox>
-                        </VBox>
-                    </content>
-                </ScrollPane>
-            </items>
-        </SplitPane>
-    </center>
-</BorderPane>
+    </content>
+</ScrollPane>

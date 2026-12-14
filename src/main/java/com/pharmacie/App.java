@@ -43,6 +43,7 @@ import com.pharmacie.ui.controller.MainController;
 import com.pharmacie.ui.controller.PanierController;
 import com.pharmacie.ui.controller.ProduitsController;
 import com.pharmacie.ui.controller.StockController;
+import com.pharmacie.ui.controller.StockWorkspaceController;
 import com.pharmacie.ui.controller.TicketsController;
 import com.pharmacie.ui.controller.VentesController;
 
@@ -51,6 +52,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -72,7 +74,7 @@ public class App extends Application implements PageNavigator {
     private MainController mainController;
     private Connection catalogueConnection;
 
-    private record Vue(Parent contenu, Runnable actualiser) {
+    private record Vue(Parent contenu, Consumer<Page> actualiser) {
     }
 
     @Override
@@ -130,9 +132,13 @@ public class App extends Application implements PageNavigator {
             return;
         }
 
-        Vue vue = vues.computeIfAbsent(page, this::chargerPage);
-        mainController.afficher(page, vue.contenu());
-        vue.actualiser().run();
+        Page destination = switch (page) {
+            case PRODUITS, APPROVISIONNEMENTS -> Page.STOCK;
+            default -> page;
+        };
+        Vue vue = vues.computeIfAbsent(destination, this::chargerPage);
+        mainController.afficher(destination, vue.contenu());
+        vue.actualiser().accept(page);
         stage.setTitle("Pharmacie — " + page.getTitre());
     }
 
@@ -141,11 +147,12 @@ public class App extends Application implements PageNavigator {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(page.getRessource()));
             loader.setControllerFactory(this::createController);
             Parent contenu = loader.load();
-            Runnable actualiser = switch (loader.getController()) {
-                case AccueilController accueil -> accueil::actualiser;
-                case PanierController panier -> panier::actualiser;
-                case TicketsController tickets -> tickets::actualiserVenteSelectionnee;
-                default -> () -> {};
+            Consumer<Page> actualiser = switch (loader.getController()) {
+                case AccueilController accueil -> route -> accueil.actualiser();
+                case PanierController panier -> route -> panier.actualiser();
+                case TicketsController tickets -> route -> tickets.actualiserVenteSelectionnee();
+                case StockWorkspaceController stock -> stock::ouvrir;
+                default -> route -> {};
             };
             return new Vue(contenu, actualiser);
         } catch (IOException exception) {
@@ -204,12 +211,15 @@ public class App extends Application implements PageNavigator {
             );
         }
         if (type == ProduitsController.class) {
-            return new ProduitsController(services.getProduitService());
+            return new ProduitsController(services.getProduitService(), services.getStockService());
         }
         if (type == StockController.class) {
             return new StockController(
-                services.getStockService(), services.getProduitService()
+                services.getStockService(), services.getProduitService(), services.getAlerteService()
             );
+        }
+        if (type == StockWorkspaceController.class) {
+            return new StockWorkspaceController();
         }
         if (type == FournisseursController.class) {
             return new FournisseursController(services.getFournisseurService());
@@ -218,6 +228,7 @@ public class App extends Application implements PageNavigator {
             return new ApprovisionnementsController(
                 services.getApprovisionnementService(),
                 services.getProduitService(),
+                services.getFournisseurService(),
                 sessionManager
             );
         }

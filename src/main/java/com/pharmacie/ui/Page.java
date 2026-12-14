@@ -5,7 +5,7 @@ public enum Page {
     ACCUEIL("Accueil", "/fxml/AccueilView.fxml"),
     COMPTE("Compte et accès", "/fxml/CompteView.fxml"),
     PRODUITS("Catalogue des produits", "/fxml/ProduitsView.fxml"),
-    STOCK("Stock et lots", "/fxml/StockView.fxml"),
+    STOCK("Stock", "/fxml/StockWorkspaceView.fxml"),
     FOURNISSEURS("Fournisseurs", "/fxml/FournisseursView.fxml"),
     APPROVISIONNEMENTS("Approvisionnements", "/fxml/ApprovisionnementsView.fxml"),
     PANIER("Nouvelle vente", "/fxml/PanierView.fxml"),

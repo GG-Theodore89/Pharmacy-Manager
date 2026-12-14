@@ -21,7 +21,7 @@
     <top>
         <VBox styleClass="page-header">
             <Label text="Fournisseurs" styleClass="page-title"/>
-            <Label text="Utilisez le numéro du fournisseur dans les approvisionnements."
+            <Label text="Les fournisseurs actifs sont proposés lors de la saisie d’une réception."
                    styleClass="page-subtitle"/>
         </VBox>
     </top>

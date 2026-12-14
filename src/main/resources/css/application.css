@@ -189,6 +189,62 @@
     -fx-padding: 12 20;
 }
 
+.stock-tabs > .tab-header-area {
+    -fx-padding: 6 18 0 18;
+}
+
+.stock-tabs > .tab-header-area > .tab-header-background {
+    -fx-background-color: #edf4ef;
+}
+
+.stock-tabs .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 8 14;
+}
+
+.stock-tabs .tab:selected {
+    -fx-background-color: white;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent transparent #31795a transparent;
+}
+
+.stock-tabs .tab:selected .tab-label {
+    -fx-text-fill: #154c36;
+    -fx-font-weight: bold;
+}
+
+.stock-content {
+    -fx-padding: 16 18;
+    -fx-background-color: #f3f6f4;
+}
+
+.lot-badge {
+    -fx-background-radius: 8;
+    -fx-padding: 2 6;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+}
+
+.lot-perime {
+    -fx-background-color: #fce8e8;
+    -fx-text-fill: #922929;
+}
+
+.lot-proche {
+    -fx-background-color: #fff0d4;
+    -fx-text-fill: #754905;
+}
+
+.lot-valide {
+    -fx-background-color: #dff2e7;
+    -fx-text-fill: #155333;
+}
+
+.lot-epuise {
+    -fx-background-color: #e9efec;
+    -fx-text-fill: #40534a;
+}
+
 .page-root {
     -fx-background-color: #f4f7fb;
     -fx-font-family: "Segoe UI", Arial, sans-serif;
