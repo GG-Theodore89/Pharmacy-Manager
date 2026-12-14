@@ -82,9 +82,21 @@ public class VentesController {
 
     private void selectionner(Object valeur) {
         if (valeur instanceof Vente vente) {
+            if (!String.valueOf(vente.getId()).equals(venteIdField.getText())) {
+                motifField.clear();
+            }
             venteIdField.setText(String.valueOf(vente.getId()));
             appState.setVenteSelectionnee(vente);
             resultatLabel.setText("Vente n° " + vente.getId() + " sélectionnée pour annulation.");
+        }
+    }
+
+    public void actualiser() {
+        Vente vente = appState.getVenteSelectionnee();
+        if (vente == null) {
+            rechercheField.requestFocus();
+        } else if (!String.valueOf(vente.getId()).equals(venteIdField.getText())) {
+            selectionner(vente);
         }
     }
 
@@ -102,7 +114,9 @@ public class VentesController {
             () -> {
                 int venteId = UiFeedback.entier(venteIdField, "L'identifiant de la vente");
                 venteService.annulerVente(venteId, utilisateur.getId(), UiFeedback.texte(motifField));
+                motifField.clear();
                 resultatLabel.setText("Vente n° " + venteId + " annulée.");
+                appState.setVenteSelectionnee(venteService.consulterVente(venteId));
             },
             () -> {}
         );

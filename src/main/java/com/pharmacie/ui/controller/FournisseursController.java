@@ -14,12 +14,16 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.util.List;
+import java.util.Locale;
 
 public class FournisseursController {
 
     private final FournisseurService fournisseurService;
+    private Fournisseur fournisseurSelectionne;
+    private boolean actualisation;
 
     @FXML private CheckBox actifsCheckBox;
+    @FXML private TextField rechercheField;
     @FXML private TableView<Fournisseur> fournisseursTable;
     @FXML private TableColumn<Fournisseur, Integer> idCol;
     @FXML private TableColumn<Fournisseur, String> nomCol;
@@ -49,18 +53,41 @@ public class FournisseursController {
         adresseCol.setCellValueFactory(new PropertyValueFactory<>("adresse"));
         statutCol.setCellValueFactory(cellule -> new ReadOnlyStringWrapper(
             cellule.getValue().isActif() ? "Actif" : "Inactif"));
+        CellulesStock.texteComplet(nomCol);
+        CellulesStock.texteComplet(emailCol);
+        CellulesStock.texteComplet(adresseCol);
         fournisseursTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         fournisseursTable.getSelectionModel().selectedItemProperty().addListener(
-            (observable, ancien, fournisseur) -> remplirFormulaire(fournisseur));
+            (observable, ancien, fournisseur) -> {
+                if (!actualisation && fournisseur != null) {
+                    remplirFormulaire(fournisseur);
+                }
+            });
 
         remplirFormulaire(null);
-        actualiserListe(null);
     }
 
     @FXML
-    private void handleFiltrer() {
-        Fournisseur selection = fournisseursTable.getSelectionModel().getSelectedItem();
-        actualiserListe(selection == null ? null : selection.getId());
+    public void actualiser() {
+        UiFeedback.executer(() -> {
+            String recherche = UiFeedback.texte(rechercheField).toLowerCase(Locale.ROOT);
+            List<Fournisseur> fournisseurs = actifsCheckBox.isSelected()
+                ? fournisseurService.listerActifs() : fournisseurService.lister();
+            actualisation = true;
+            try {
+                fournisseursTable.getSelectionModel().clearSelection();
+                fournisseursTable.getItems().setAll(fournisseurs.stream()
+                    .filter(fournisseur -> fournisseur.getNom().toLowerCase(Locale.ROOT).contains(recherche)).toList());
+                fournisseursTable.sort();
+                if (fournisseurSelectionne != null) {
+                    fournisseursTable.getItems().stream()
+                        .filter(fournisseur -> fournisseur.getId() == fournisseurSelectionne.getId())
+                        .findFirst().ifPresent(fournisseursTable.getSelectionModel()::select);
+                }
+            } finally {
+                actualisation = false;
+            }
+        }, () -> {});
     }
 
     @FXML
@@ -73,7 +100,7 @@ public class FournisseursController {
 
     @FXML
     private void handleEnregistrer() {
-        Fournisseur selection = fournisseursTable.getSelectionModel().getSelectedItem();
+        Fournisseur selection = fournisseurSelectionne;
         FournisseurForm formulaire = new FournisseurForm(
             UiFeedback.texte(nomField), UiFeedback.texte(telephoneField),
             UiFeedback.texte(emailField), UiFeedback.texte(adresseField));
@@ -82,14 +109,17 @@ public class FournisseursController {
                 ? fournisseurService.ajouter(formulaire)
                 : fournisseurService.modifier(selection.getId(), formulaire);
             String action = selection == null ? " ajouté." : " modifié.";
+            remplirFormulaire(enregistre);
             messageLabel.setText("Fournisseur n° " + enregistre.getId() + action);
-            actualiserListe(enregistre.getId());
-        }, () -> {});
+        }, this::actualiser);
     }
 
     @FXML
     private void handleChangerStatut() {
-        Fournisseur selection = fournisseursTable.getSelectionModel().getSelectedItem();
+        Fournisseur selection = fournisseurSelectionne;
+        if (selection == null) {
+            return;
+        }
         int id = selection.getId();
         boolean actif = selection.isActif();
         UiFeedback.executer(() -> {
@@ -98,29 +128,14 @@ public class FournisseursController {
             } else {
                 fournisseurService.reactiver(id);
             }
-        }, () -> {
+            selection.setActif(!actif);
+            statutButton.setText(actif ? "Réactiver" : "Désactiver");
             messageLabel.setText("Fournisseur n° " + id + (actif ? " désactivé." : " réactivé."));
-            actualiserListe(id);
-        });
-    }
-
-    private void actualiserListe(Integer idSelectionne) {
-        UiFeedback.executer(() -> {
-            List<Fournisseur> fournisseurs = actifsCheckBox.isSelected()
-                ? fournisseurService.listerActifs()
-                : fournisseurService.lister();
-            fournisseursTable.getSelectionModel().clearSelection();
-            fournisseursTable.getItems().setAll(fournisseurs);
-            if (idSelectionne != null) {
-                fournisseurs.stream()
-                    .filter(fournisseur -> fournisseur.getId() == idSelectionne)
-                    .findFirst()
-                    .ifPresent(fournisseursTable.getSelectionModel()::select);
-            }
-        }, () -> {});
+        }, this::actualiser);
     }
 
     private void remplirFormulaire(Fournisseur fournisseur) {
+        fournisseurSelectionne = fournisseur;
         if (fournisseur == null) {
             ficheLabel.setText("Nouveau fournisseur");
             nomField.clear();

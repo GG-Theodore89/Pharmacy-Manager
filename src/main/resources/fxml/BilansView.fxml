@@ -1,106 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.TreeView?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.pharmacie.ui.controller.BilansController"
-            styleClass="page-root">
-
-    <top>
-        <VBox styleClass="page-header">
-            <Label text="Historique et bilans" styleClass="page-title"/>
-            <Label text="Consulter les ventes sur une période, le détail d'une vente et le bilan"
-                   styleClass="page-subtitle"/>
-        </VBox>
-    </top>
-
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmacie.ui.controller.BilansController" styleClass="page-root">
+    <top><VBox styleClass="page-header"><Label text="Historique des ventes" styleClass="page-title"/></VBox></top>
     <center>
-        <SplitPane dividerPositions="0.3" styleClass="selection-split">
-            <items>
-                <VBox spacing="10.0" styleClass="selection-pane">
-                    <padding>
-                        <Insets top="20.0" right="14.0" bottom="20.0" left="20.0"/>
-                    </padding>
-                    <Label text="Ventes de la période" styleClass="card-heading"/>
-                    <Button text="Recharger les ventes" onAction="#handleHistorique"
-                            styleClass="secondary-button"/>
-                    <TreeView fx:id="arbreVentes" VBox.vgrow="ALWAYS"
-                              styleClass="selection-tree"/>
+        <ScrollPane fitToWidth="true" styleClass="page-scroll">
+            <content>
+                <VBox spacing="14.0" styleClass="stock-content">
+                    <VBox spacing="10.0" styleClass="dashboard-card">
+                        <HBox spacing="8.0">
+                            <TextField fx:id="venteIdField" promptText="N° de vente" prefColumnCount="10" onAction="#actualiser"/>
+                            <TextField fx:id="clientRechercheField" promptText="Nom du client" HBox.hgrow="ALWAYS" onAction="#actualiser"/>
+                            <Button text="Rechercher" onAction="#actualiser" styleClass="primary-button"/>
+                        </HBox>
+                        <FlowPane hgap="8.0" vgap="8.0" rowValignment="CENTER">
+                            <Label text="Du"/>
+                            <DatePicker fx:id="debutPicker" accessibleText="Date de début"/>
+                            <Label text="au"/>
+                            <DatePicker fx:id="finPicker" accessibleText="Date de fin"/>
+                            <Button text="Tout afficher" onAction="#handleToutAfficher" styleClass="secondary-button"/>
+                        </FlowPane>
+                        <Label fx:id="messageLabel" styleClass="inline-message" wrapText="true"/>
+                        <TableView fx:id="historiqueTable" prefHeight="220.0" styleClass="dashboard-table">
+                            <columns>
+                                <TableColumn fx:id="referenceCol" text="N°" prefWidth="62.0"/>
+                                <TableColumn fx:id="dateCol" text="Date et heure" prefWidth="137.0" sortable="false"/>
+                                <TableColumn fx:id="clientCol" text="Client" prefWidth="175.0"/>
+                                <TableColumn fx:id="montantCol" text="Montant" prefWidth="100.0" sortable="false"/>
+                                <TableColumn fx:id="statutCol" text="Statut" prefWidth="90.0"/>
+                            </columns>
+                            <placeholder><Label text="Aucune vente pour cette recherche"/></placeholder>
+                        </TableView>
+                        <FlowPane hgap="8.0" vgap="8.0">
+                            <Button fx:id="ticketButton" text="Réimprimer le ticket" onAction="#handleOuvrirTickets" styleClass="secondary-button"/>
+                            <Button fx:id="annulerButton" text="Annuler la vente" onAction="#handleOuvrirAnnulation" styleClass="danger-button"/>
+                        </FlowPane>
+                    </VBox>
+                    <VBox spacing="10.0" styleClass="dashboard-card">
+                        <Label text="Détail de la vente" styleClass="dashboard-heading"/>
+                        <Label fx:id="detailLabel" text="Sélectionnez une vente." wrapText="true" styleClass="value-label"/>
+                        <ListView fx:id="lignesList" prefHeight="110.0">
+                            <placeholder><Label text="Aucune ligne affichée"/></placeholder>
+                        </ListView>
+                    </VBox>
+                    <VBox spacing="10.0" styleClass="dashboard-card">
+                        <Label text="Bilan de la période" styleClass="dashboard-heading"/>
+                        <FlowPane hgap="22.0" vgap="10.0">
+                            <VBox spacing="4.0"><Label text="Chiffre d’affaires"/><Label fx:id="caLabel" text="—" styleClass="metric-label"/></VBox>
+                            <VBox spacing="4.0"><Label text="Ventes validées"/><Label fx:id="nombreVentesLabel" text="—" styleClass="metric-label"/></VBox>
+                            <VBox spacing="4.0"><Label text="Annulations"/><Label fx:id="annulationsLabel" text="—" styleClass="metric-label"/></VBox>
+                            <VBox spacing="4.0"><Label text="Panier moyen"/><Label fx:id="panierMoyenLabel" text="—" styleClass="metric-label"/></VBox>
+                        </FlowPane>
+                        <Button text="Générer le bilan" onAction="#handleGenererBilan" styleClass="primary-button"/>
+                    </VBox>
                 </VBox>
-
-                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll">
-                    <content>
-                        <VBox spacing="18.0" styleClass="page-content">
-                            <padding>
-                                <Insets top="24.0" right="28.0" bottom="28.0" left="28.0"/>
-                            </padding>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Période" styleClass="card-heading"/>
-                                <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                    <Label text="Du"/>
-                                    <DatePicker fx:id="debutPicker"/>
-                                    <Label text="Au"/>
-                                    <DatePicker fx:id="finPicker"/>
-                                    <Button text="Consulter les ventes" onAction="#handleHistorique"
-                                            styleClass="primary-button"/>
-                                    <Button text="Générer le bilan" onAction="#handleGenererBilan"
-                                            styleClass="secondary-button"/>
-                                </HBox>
-                                <Label fx:id="messageLabel" styleClass="inline-message" wrapText="true"/>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Détail d'une vente" styleClass="card-heading"/>
-                                <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                    <Label text="Vente sélectionnée"/>
-                                    <TextField fx:id="venteIdField" editable="false"
-                                               promptText="Sélectionnez une vente dans l'arbre"
-                                               prefWidth="210.0" styleClass="id-field"/>
-                                    <Button text="Afficher le détail" onAction="#handleDetailVente"
-                                            styleClass="secondary-button"/>
-                                </HBox>
-                                <Label fx:id="detailLabel" styleClass="value-label" wrapText="true"/>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Bilan de la période" styleClass="card-heading"/>
-                                <HBox spacing="24.0">
-                                    <VBox spacing="4.0">
-                                        <Label text="Chiffre d'affaires" styleClass="field-caption"/>
-                                        <Label fx:id="caLabel" text="0,00" styleClass="metric-label"/>
-                                    </VBox>
-                                    <VBox spacing="4.0">
-                                        <Label text="Ventes validées" styleClass="field-caption"/>
-                                        <Label fx:id="nombreVentesLabel" text="0" styleClass="metric-label"/>
-                                    </VBox>
-                                    <VBox spacing="4.0">
-                                        <Label text="Annulations" styleClass="field-caption"/>
-                                        <Label fx:id="annulationsLabel" text="0" styleClass="metric-label"/>
-                                    </VBox>
-                                    <VBox spacing="4.0">
-                                        <Label text="Panier moyen" styleClass="field-caption"/>
-                                        <Label fx:id="panierMoyenLabel" text="0,00" styleClass="metric-label"/>
-                                    </VBox>
-                                </HBox>
-                            </VBox>
-                        </VBox>
-                    </content>
-                </ScrollPane>
-            </items>
-        </SplitPane>
+            </content>
+        </ScrollPane>
     </center>
 </BorderPane>

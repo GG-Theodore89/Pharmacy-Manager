@@ -134,6 +134,7 @@ public class App extends Application implements PageNavigator {
 
         Page destination = switch (page) {
             case PRODUITS, APPROVISIONNEMENTS -> Page.STOCK;
+            case NOUVEAU_CLIENT -> Page.CLIENTS;
             default -> page;
         };
         Vue vue = vues.computeIfAbsent(destination, this::chargerPage);
@@ -151,6 +152,15 @@ public class App extends Application implements PageNavigator {
                 case AccueilController accueil -> route -> accueil.actualiser();
                 case PanierController panier -> route -> panier.actualiser();
                 case TicketsController tickets -> route -> tickets.actualiserVenteSelectionnee();
+                case VentesController ventes -> route -> ventes.actualiser();
+                case FournisseursController fournisseurs -> route -> fournisseurs.actualiser();
+                case BilansController bilans -> route -> bilans.actualiser();
+                case ClientsController clients -> route -> {
+                    clients.actualiser();
+                    if (route == Page.NOUVEAU_CLIENT) {
+                        clients.handleAjouter();
+                    }
+                };
                 case StockWorkspaceController stock -> stock::ouvrir;
                 default -> route -> {};
             };
@@ -251,7 +261,9 @@ public class App extends Application implements PageNavigator {
             return new AlertesController(services.getAlerteService());
         }
         if (type == BilansController.class) {
-            return new BilansController(services.getBilanService(), appState);
+            return new BilansController(
+                services.getBilanService(), services.getVenteService(), services.getClientService(), appState, this
+            );
         }
         throw new IllegalArgumentException("Contrôleur inconnu : " + type.getName());
     }

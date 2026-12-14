@@ -12,6 +12,7 @@ public enum Page {
     VENTES("Annulation de vente", "/fxml/VentesView.fxml"),
     TICKETS("Tickets", "/fxml/TicketsView.fxml"),
     CLIENTS("Clients", "/fxml/ClientsView.fxml"),
+    NOUVEAU_CLIENT("Nouveau client", "/fxml/ClientsView.fxml"),
     ALERTES("Alertes", "/fxml/AlertesView.fxml"),
     BILANS("Historique et bilans", "/fxml/BilansView.fxml");
 

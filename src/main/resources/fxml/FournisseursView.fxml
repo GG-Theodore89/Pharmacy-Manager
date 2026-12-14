@@ -35,11 +35,16 @@
                     </padding>
 
                     <VBox spacing="12.0" styleClass="card">
+                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                            <TextField fx:id="rechercheField" promptText="Nom du fournisseur"
+                                       onAction="#actualiser" HBox.hgrow="ALWAYS"/>
+                            <Button text="Rechercher" onAction="#actualiser" styleClass="secondary-button"/>
+                            <Button text="Nouvelle fiche" onAction="#handleNouvelleFiche"
+                                    styleClass="primary-button"/>
+                        </HBox>
                         <HBox spacing="16.0" alignment="CENTER_LEFT">
                             <CheckBox fx:id="actifsCheckBox" text="Afficher uniquement les fournisseurs actifs"
-                                      onAction="#handleFiltrer"/>
-                            <Button text="Nouvelle fiche" onAction="#handleNouvelleFiche"
-                                    styleClass="secondary-button"/>
+                                      onAction="#actualiser"/>
                         </HBox>
                         <TableView fx:id="fournisseursTable" prefHeight="235.0">
                             <columns>

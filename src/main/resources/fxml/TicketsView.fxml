@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -16,7 +17,7 @@
 
     <top>
         <VBox styleClass="page-header">
-            <Label text="Tickets" styleClass="page-title"/>
+            <Label text="Réimprimer un ticket" styleClass="page-title"/>
             <Label text="Éditer le ticket d'une vente validée ou sélectionnée"
                    styleClass="page-subtitle"/>
         </VBox>
@@ -32,9 +33,13 @@
 
                     <VBox spacing="12.0" styleClass="card">
                         <Label text="Vente concernée" styleClass="card-heading"/>
+                        <HBox spacing="8.0">
+                            <TextField fx:id="referenceField" promptText="N° de vente" onAction="#handleRechercher"/>
+                            <Button text="Rechercher" onAction="#handleRechercher" styleClass="secondary-button"/>
+                        </HBox>
                         <Label fx:id="venteLabel" styleClass="value-label" wrapText="true"/>
                         <HBox spacing="10.0">
-                            <Button text="Générer le ticket" onAction="#handleGenererTicket"
+                            <Button text="Réimprimer le ticket" onAction="#handleGenererTicket"
                                     styleClass="primary-button"/>
                         </HBox>
                         <Label fx:id="messageLabel" styleClass="inline-message" wrapText="true"/>

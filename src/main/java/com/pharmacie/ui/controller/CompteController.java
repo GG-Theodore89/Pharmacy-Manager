@@ -16,6 +16,11 @@ public class CompteController {
     private final Runnable onLogout;
 
     @FXML private Label sessionLabel;
+    @FXML private Label nomCompteLabel;
+    @FXML private Label prenomCompteLabel;
+    @FXML private Label emailCompteLabel;
+    @FXML private Label adresseCompteLabel;
+    @FXML private Label statutCompteLabel;
     @FXML private Label messageLabel;
     @FXML private TextField nomField;
     @FXML private TextField prenomField;
@@ -37,8 +42,15 @@ public class CompteController {
         Utilisateur utilisateur = sessionManager.getUtilisateurConnecte();
         sessionLabel.setText(utilisateur == null
             ? "Aucun utilisateur connecté."
-            : utilisateur.getPrenom() + " " + utilisateur.getNom()
-              + " — " + utilisateur.getEmail());
+            : "Votre profil");
+        if (utilisateur != null) {
+            nomCompteLabel.setText(utilisateur.getNom());
+            prenomCompteLabel.setText(utilisateur.getPrenom());
+            emailCompteLabel.setText(utilisateur.getEmail());
+            String adresse = utilisateur.getAdresse();
+            adresseCompteLabel.setText(adresse == null || adresse.isBlank() ? "Non renseignée" : adresse);
+            statutCompteLabel.setText(utilisateur.isActif() ? "Actif" : "Inactif");
+        }
 
         motDePasseField.textProperty().addListener(
             (observable, ancien, valeur) -> UiFeedback.suggestionMotDePasse(

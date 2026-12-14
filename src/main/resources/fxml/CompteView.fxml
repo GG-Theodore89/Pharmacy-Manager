@@ -18,9 +18,7 @@
 
     <top>
         <VBox styleClass="page-header">
-            <Label text="Compte et accès" styleClass="page-title"/>
-            <Label text="Gérer la session en cours et créer un nouvel accès personnel"
-                   styleClass="page-subtitle"/>
+            <Label text="Mon compte" styleClass="page-title"/>
         </VBox>
     </top>
 
@@ -33,8 +31,19 @@
                     </padding>
 
                     <VBox spacing="12.0" styleClass="card">
-                        <Label text="Session en cours" styleClass="card-heading"/>
-                        <Label fx:id="sessionLabel" styleClass="value-label" wrapText="true"/>
+                        <Label fx:id="sessionLabel" styleClass="dashboard-heading" wrapText="true"/>
+                        <GridPane hgap="14.0" vgap="8.0" styleClass="form-grid">
+                            <Label text="Nom"/>
+                            <Label fx:id="nomCompteLabel" GridPane.columnIndex="1"/>
+                            <Label text="Prénom" GridPane.rowIndex="1"/>
+                            <Label fx:id="prenomCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            <Label text="E-mail" GridPane.rowIndex="2"/>
+                            <Label fx:id="emailCompteLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                            <Label text="Adresse" GridPane.rowIndex="3"/>
+                            <Label fx:id="adresseCompteLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                            <Label text="Statut" GridPane.rowIndex="4"/>
+                            <Label fx:id="statutCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        </GridPane>
                         <HBox spacing="10.0">
                             <Button text="Se déconnecter" onAction="#handleDeconnexion"
                                     styleClass="danger-button"/>

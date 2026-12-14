@@ -57,7 +57,7 @@
                             maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
                     <Button text="Réglage des alertes" userData="ALERTES" onAction="#handleNavigation"
                             maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
-                    <Button text="Ajouter un client" userData="CLIENTS" onAction="#handleNavigation"
+                    <Button text="Ajouter un client" userData="NOUVEAU_CLIENT" onAction="#handleNavigation"
                             maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
                     <Button text="Rechercher un produit" userData="PRODUITS" onAction="#handleNavigation"
                             maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>

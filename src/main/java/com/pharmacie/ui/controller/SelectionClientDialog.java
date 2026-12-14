@@ -23,6 +23,7 @@ import javafx.stage.Window;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -107,8 +108,13 @@ final class SelectionClientDialog extends Dialog<Client> {
     }
 
     private void creerClient() {
+        ouvrirCreation(getDialogPane().getScene().getWindow(), clientService)
+            .ifPresent(this::afficherClientCree);
+    }
+
+    static Optional<Creation> ouvrirCreation(Window proprietaire, ClientService clientService) {
         Dialog<Creation> dialogue = new Dialog<>();
-        initialiserDialogue(dialogue, getDialogPane().getScene().getWindow(), "Nouveau client");
+        initialiserDialogue(dialogue, proprietaire, "Nouveau client");
         GridPane champs = new GridPane();
         champs.setHgap(12);
         champs.setVgap(10);
@@ -134,7 +140,7 @@ final class SelectionClientDialog extends Dialog<Client> {
                 if (formulaire.getNom().isEmpty() || formulaire.getPrenom().isEmpty()) {
                     throw new DonneeInvalideException("Le nom et le prénom sont obligatoires.");
                 }
-                Set<Integer> idsExistants = rechercherClients(formulaire.getNom()).stream()
+                Set<Integer> idsExistants = rechercherClients(clientService, formulaire.getNom()).stream()
                     .map(Client::getId).collect(Collectors.toSet());
                 Client client = clientService.ajouter(formulaire);
                 if (client == null) {
@@ -144,7 +150,7 @@ final class SelectionClientDialog extends Dialog<Client> {
                 dialogue.close();
             }, () -> {});
         });
-        dialogue.showAndWait().ifPresent(this::afficherClientCree);
+        return dialogue.showAndWait();
     }
 
     private void afficherClientCree(Creation creation) {
@@ -174,7 +180,7 @@ final class SelectionClientDialog extends Dialog<Client> {
         }
     }
 
-    private static boolean correspond(Client candidat, Creation creation) {
+    static boolean correspond(Client candidat, Creation creation) {
         Client client = creation.client();
         if (client.getId() != null) {
             return client.getId().equals(candidat.getId());
@@ -216,6 +222,6 @@ final class SelectionClientDialog extends Dialog<Client> {
         return colonne;
     }
 
-    private record Creation(Client client, Set<Integer> idsExistants) {
+    record Creation(Client client, Set<Integer> idsExistants) {
     }
 }
