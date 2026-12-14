@@ -31,7 +31,19 @@ public class TicketsController {
 
     @FXML
     private void initialize() {
-        afficherVenteSelectionnee(venteSelectionnee());
+        actualiserVenteSelectionnee();
+    }
+
+    public void actualiserVenteSelectionnee() {
+        Vente vente = venteSelectionnee();
+        afficherVenteSelectionnee(vente);
+        if (vente == null || !String.valueOf(vente.getId()).equals(numeroLabel.getText())) {
+            numeroLabel.setText("—");
+            dateLabel.setText("—");
+            lignesLabel.setText("—");
+            totalLabel.setText("—");
+            messageLabel.setText("");
+        }
     }
 
     private void afficherVenteSelectionnee(Vente vente) {

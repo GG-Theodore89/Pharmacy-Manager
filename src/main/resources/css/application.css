@@ -3,142 +3,190 @@
     -fx-background-color: #f4f7fb;
 }
 
-.app-header {
-    -fx-background-color: linear-gradient(to right, #0f766e, #1d4ed8);
+.app-sidebar {
+    -fx-background-color: #153c30;
+    -fx-padding: 26 14 16 14;
+    -fx-pref-width: 198px;
 }
 
-.app-title {
-    -fx-font-size: 26px;
+.sidebar-brand {
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
+    -fx-padding: 0 6;
 }
 
-.app-subtitle {
-    -fx-font-size: 13px;
-    -fx-text-fill: #e0f2fe;
-}
-
-.logout-button {
-    -fx-background-color: rgba(255, 255, 255, 0.16);
-    -fx-background-radius: 8;
-    -fx-border-color: rgba(255, 255, 255, 0.45);
-    -fx-border-radius: 8;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-padding: 10 18;
-    -fx-cursor: hand;
-}
-
-.logout-button:hover {
-    -fx-background-color: rgba(255, 255, 255, 0.28);
-}
-
-.logout-button:pressed {
-    -fx-background-color: rgba(255, 255, 255, 0.38);
-}
-
-.home-scroll {
+.sidebar-button {
     -fx-background-color: transparent;
+    -fx-background-radius: 8;
     -fx-border-color: transparent;
-}
-
-.home-content {
-    -fx-background-color: transparent;
-}
-
-.section-caption {
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #64748b;
-}
-
-.feature-grid {
-    -fx-background-color: transparent;
-}
-
-.feature-card {
-    -fx-background-color: white;
-    -fx-background-radius: 14;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 14;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 12, 0, 0, 4);
-}
-
-.card-title {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0f172a;
-}
-
-.card-subtitle {
-    -fx-font-size: 12px;
-    -fx-text-fill: #64748b;
-}
-
-.feature-button {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 8;
-    -fx-border-color: #cbd5e1;
     -fx-border-radius: 8;
-    -fx-text-fill: #0f172a;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 9 12;
-    -fx-wrap-text: true;
+    -fx-text-fill: #e0eee7;
+    -fx-font-size: 13px;
+    -fx-padding: 10 10;
     -fx-cursor: hand;
 }
 
-.feature-button:hover {
-    -fx-background-color: #e0f2fe;
-    -fx-border-color: #38bdf8;
+.sidebar-button:hover {
+    -fx-background-color: #275546;
 }
 
-.feature-button:pressed {
-    -fx-background-color: #bae6fd;
-}
-
-.main-menu {
-    -fx-background-color: #ffffff;
-    -fx-border-color: transparent transparent #e2e8f0 transparent;
-    -fx-padding: 0 20;
-}
-
-.main-menu .menu {
-    -fx-text-fill: #334155;
+.sidebar-button:active {
+    -fx-background-color: #dbf1e4;
+    -fx-text-fill: #143e2e;
     -fx-font-weight: bold;
 }
 
-.main-menu .menu:showing {
-    -fx-background-color: #e0f2fe;
+.sidebar-button:focused {
+    -fx-border-color: #9bd2b7;
 }
 
-.workspace-tabs {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
+.sidebar-session {
+    -fx-border-color: #3c6355 transparent transparent transparent;
+    -fx-padding: 14 0 0 0;
+}
+
+.sidebar-user {
+    -fx-text-fill: #c0dbce;
+    -fx-padding: 0 10;
+    -fx-font-size: 12px;
+}
+
+.sidebar-logout {
+    -fx-background-color: #204a3b;
+}
+
+.app-context {
+    -fx-background-color: white;
+    -fx-padding: 8 20;
+    -fx-border-color: transparent transparent #dce7e1 transparent;
+}
+
+.app-workspace .page-scroll {
+    -fx-hbar-policy: as-needed;
+}
+
+.dashboard,
+.dashboard > .viewport,
+.dashboard-content {
+    -fx-background-color: #f3f6f4;
+}
+
+.dashboard {
     -fx-padding: 0;
+    -fx-border-width: 0;
 }
 
-.workspace-tabs .tab-header-area .tab-header-background {
-    -fx-background-color: #e8eef6;
+.dashboard-content {
+    -fx-padding: 24;
 }
 
-.workspace-tabs .tab {
-    -fx-background-color: #dbe4ef;
-    -fx-background-radius: 8 8 0 0;
-    -fx-border-color: transparent;
-    -fx-padding: 8 14;
-}
-
-.workspace-tabs .tab:selected {
-    -fx-background-color: #ffffff;
-}
-
-.workspace-tabs .tab .tab-label {
-    -fx-text-fill: #475569;
+.dashboard-title {
+    -fx-text-fill: #182c24;
     -fx-font-weight: bold;
+    -fx-font-size: 29px;
 }
 
-.workspace-tabs .tab:selected .tab-label {
-    -fx-text-fill: #0f766e;
+.dashboard-date {
+    -fx-text-fill: #53655d;
+    -fx-font-size: 13px;
+}
+
+.dashboard-heading {
+    -fx-text-fill: #20372d;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+
+.dashboard-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #dce7e1;
+    -fx-border-radius: 12;
+    -fx-padding: 14;
+}
+
+.indicator-card {
+    -fx-border-color: #73ad92 #dce7e1 #dce7e1 #dce7e1;
+    -fx-border-width: 3 1 1 1;
+}
+
+.indicator-caption {
+    -fx-text-fill: #415c50;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.indicator-value {
+    -fx-text-fill: #145439;
+    -fx-font-weight: bold;
+    -fx-font-size: 24px;
+}
+
+.dashboard-shortcut {
+    -fx-alignment: CENTER_LEFT;
+    -fx-min-height: 47;
+    -fx-background-color: white;
+    -fx-background-radius: 9;
+    -fx-border-color: #cbded3;
+    -fx-border-radius: 9;
+    -fx-padding: 8 12;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #214638;
+    -fx-cursor: hand;
+}
+
+.dashboard-shortcut:hover,
+.dashboard-shortcut:focused {
+    -fx-background-color: #e5f4ec;
+    -fx-border-color: #31795a;
+}
+
+.shortcut-primary {
+    -fx-background-color: #1d6549;
+    -fx-border-color: #1d6549;
+    -fx-text-fill: white;
+}
+
+.shortcut-primary:hover,
+.shortcut-primary:focused {
+    -fx-background-color: #154c36;
+    -fx-border-color: #6cb191;
+}
+
+.dashboard-table .column-header {
+    -fx-background-color: #edf4ef;
+}
+
+.dashboard-table .table-cell {
+    -fx-padding: 6 8;
+}
+
+.dashboard-error {
+    -fx-background-color: #fff4dd;
+    -fx-background-radius: 8;
+    -fx-text-fill: #694819;
+    -fx-padding: 8 12;
+}
+
+.sale-content {
+    -fx-padding: 16 18;
+}
+
+.sale-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #dce7e1;
+    -fx-border-radius: 12;
+    -fx-padding: 12;
+}
+
+.sale-checkout {
+    -fx-background-color: white;
+    -fx-border-color: #dce7e1 transparent transparent transparent;
+    -fx-padding: 12 20;
 }
 
 .page-root {

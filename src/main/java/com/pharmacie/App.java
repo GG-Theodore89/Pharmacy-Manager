@@ -31,6 +31,7 @@ import com.pharmacie.service.impl.VenteServiceImpl;
 import com.pharmacie.ui.AppState;
 import com.pharmacie.ui.Page;
 import com.pharmacie.ui.PageNavigator;
+import com.pharmacie.ui.controller.AccueilController;
 import com.pharmacie.ui.controller.AlertesController;
 import com.pharmacie.ui.controller.ApprovisionnementsController;
 import com.pharmacie.ui.controller.AuthController;
@@ -48,14 +49,13 @@ import com.pharmacie.ui.controller.VentesController;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Optional;
+import java.util.EnumMap;
+import java.util.Map;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -66,10 +66,14 @@ public class App extends Application implements PageNavigator {
     private Stage stage;
     private Scene scene;
     private final Services services = new Services();
+    private final Map<Page, Vue> vues = new EnumMap<>(Page.class);
     private SessionManager sessionManager;
     private AppState appState;
-    private TabPane workspace;
+    private MainController mainController;
     private Connection catalogueConnection;
+
+    private record Vue(Parent contenu, Runnable actualiser) {
+    }
 
     @Override
     public void start(Stage stage) throws SQLException {
@@ -121,41 +125,38 @@ public class App extends Application implements PageNavigator {
     }
 
     @Override
-    public void bindWorkspace(TabPane workspace) {
-        this.workspace = workspace;
+    public void open(Page page) {
+        if (mainController == null) {
+            return;
+        }
+
+        Vue vue = vues.computeIfAbsent(page, this::chargerPage);
+        mainController.afficher(page, vue.contenu());
+        vue.actualiser().run();
+        stage.setTitle("Pharmacie — " + page.getTitre());
     }
 
-    @Override
-    public void open(Page page) {
-        if (workspace == null) {
-            return;
-        }
-
-        Optional<Tab> existante = workspace.getTabs().stream()
-            .filter(tab -> page.name().equals(tab.getUserData()))
-            .findFirst();
-
-        if (existante.isPresent()) {
-            workspace.getSelectionModel().select(existante.get());
-            return;
-        }
-
+    private Vue chargerPage(Page page) {
         try {
-            Parent contenu = loadView(page.getRessource(), type -> createController(type));
-            Tab onglet = new Tab(page.getTitre(), contenu);
-            onglet.setUserData(page.name());
-            workspace.getTabs().add(onglet);
-            workspace.getSelectionModel().select(onglet);
-            stage.setTitle("Pharmacie — " + page.getTitre());
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(page.getRessource()));
+            loader.setControllerFactory(this::createController);
+            Parent contenu = loader.load();
+            Runnable actualiser = switch (loader.getController()) {
+                case AccueilController accueil -> accueil::actualiser;
+                case PanierController panier -> panier::actualiser;
+                case TicketsController tickets -> tickets::actualiserVenteSelectionnee;
+                default -> () -> {};
+            };
+            return new Vue(contenu, actualiser);
         } catch (IOException exception) {
             throw new RuntimeException("Impossible de charger " + page.getRessource(), exception);
         }
     }
 
     private void showAuthView() {
-        if (workspace != null) {
-            workspace.getTabs().clear();
-            workspace = null;
+        if (mainController != null) {
+            vues.clear();
+            mainController = null;
             Window.getWindows().stream()
                 .filter(fenetre -> fenetre instanceof Stage && fenetre != stage)
                 .toList().forEach(Window::hide);
@@ -174,25 +175,29 @@ public class App extends Application implements PageNavigator {
     }
 
     private void showMainView() {
-        workspace = null;
         try {
+            MainController controleur = new MainController(
+                services.getAuthService(), sessionManager, this::showAuthView, this
+            );
             Parent root = loadView(
                 "/fxml/MainView.fxml",
-                type -> new MainController(
-                    services.getAuthService(),
-                    sessionManager,
-                    this::showAuthView,
-                    this
-                )
+                type -> controleur
             );
+            mainController = controleur;
             scene.setRoot(root);
-            stage.setTitle("Pharmacie - Tableau de bord");
+            open(Page.ACCUEIL);
         } catch (IOException exception) {
             throw new RuntimeException("Impossible de charger MainView.fxml", exception);
         }
     }
 
     private Object createController(Class<?> type) {
+        if (type == AccueilController.class) {
+            return new AccueilController(
+                services.getBilanService(), services.getVenteService(), services.getProduitService(),
+                services.getStockService(), services.getAlerteService(), this
+            );
+        }
         if (type == CompteController.class) {
             return new CompteController(
                 services.getAuthService(), sessionManager, this::showAuthView
@@ -218,17 +223,12 @@ public class App extends Application implements PageNavigator {
         }
         if (type == PanierController.class) {
             return new PanierController(
-                appState.getPanier(), services.getProduitService(), sessionManager
+                appState, services.getProduitService(), services.getStockService(),
+                services.getClientService(), services.getVenteService(), services.getTicketService(), sessionManager
             );
         }
         if (type == VentesController.class) {
-            return new VentesController(
-                services.getVenteService(),
-                services.getTicketService(),
-                services.getClientService(),
-                appState,
-                sessionManager
-            );
+            return new VentesController(services.getVenteService(), appState, sessionManager);
         }
         if (type == TicketsController.class) {
             return new TicketsController(services.getTicketService(), services.getBilanService(), appState);

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmacie.ui.controller.AccueilController"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard">
+    <content>
+        <VBox fx:id="contenuAccueil" spacing="20.0" styleClass="dashboard-content">
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
+                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                    <Label text="Tableau de bord" styleClass="dashboard-title"/>
+                    <Label fx:id="dateLabel" styleClass="dashboard-date"/>
+                </VBox>
+                <Button text="Actualiser" onAction="#actualiser" styleClass="secondary-button"/>
+            </HBox>
+            <Label fx:id="chargementErreurLabel" visible="false" wrapText="true"
+                   styleClass="dashboard-error"/>
+
+            <GridPane fx:id="indicateurs" hgap="12.0" vgap="12.0">
+                <VBox spacing="8.0" styleClass="dashboard-card, indicator-card">
+                    <Label text="Chiffre d’affaires du jour" wrapText="true" styleClass="indicator-caption"/>
+                    <Label fx:id="chiffreAffairesLabel" text="—" wrapText="true" styleClass="indicator-value"/>
+                </VBox>
+                <VBox spacing="8.0" styleClass="dashboard-card, indicator-card">
+                    <Label text="Nombre de ventes aujourd’hui" wrapText="true" styleClass="indicator-caption"/>
+                    <Label fx:id="ventesJourLabel" text="—" styleClass="indicator-value"/>
+                </VBox>
+                <VBox spacing="8.0" styleClass="dashboard-card, indicator-card">
+                    <Label text="Nombre de produits disponibles" wrapText="true" styleClass="indicator-caption"/>
+                    <Label fx:id="produitsDisponiblesLabel" text="—" styleClass="indicator-value"/>
+                </VBox>
+                <VBox spacing="8.0" styleClass="dashboard-card, indicator-card">
+                    <Label text="Nombre d’alertes actives" wrapText="true" styleClass="indicator-caption"/>
+                    <Label fx:id="alertesActivesLabel" text="—" styleClass="indicator-value"/>
+                </VBox>
+            </GridPane>
+
+            <VBox spacing="10.0">
+                <Label text="Raccourcis" styleClass="dashboard-heading"/>
+                <GridPane fx:id="raccourcis" hgap="10.0" vgap="10.0">
+                    <Button text="Nouvelle vente" userData="PANIER" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut, shortcut-primary"/>
+                    <Button text="Nouvel approvisionnement" userData="APPROVISIONNEMENTS" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
+                    <Button text="Réimprimer un ticket" userData="TICKETS" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
+                    <Button text="Annuler une vente" userData="VENTES" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
+                    <Button text="Réglage des alertes" userData="ALERTES" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
+                    <Button text="Ajouter un client" userData="CLIENTS" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
+                    <Button text="Rechercher un produit" userData="PRODUITS" onAction="#handleNavigation"
+                            maxWidth="Infinity" wrapText="true" styleClass="dashboard-shortcut"/>
+                </GridPane>
+            </VBox>
+
+            <GridPane fx:id="apercus" hgap="12.0" vgap="12.0">
+                <VBox spacing="12.0" styleClass="dashboard-card">
+                    <Label text="Alertes importantes" styleClass="dashboard-heading"/>
+                    <TableView fx:id="alertesTable" prefHeight="192.0" styleClass="dashboard-table">
+                        <columns>
+                            <TableColumn fx:id="typeAlerteCol" text="Type" prefWidth="125.0" sortable="false"/>
+                            <TableColumn fx:id="produitAlerteCol" text="Produit" prefWidth="132.0" sortable="false"/>
+                            <TableColumn fx:id="detailAlerteCol" text="Détail" prefWidth="94.0" sortable="false"/>
+                        </columns>
+                        <placeholder><Label fx:id="alertesPlaceholder"/></placeholder>
+                    </TableView>
+                    <Button text="Consulter toutes les alertes" userData="ALERTES"
+                            onAction="#handleNavigation" styleClass="secondary-button"/>
+                </VBox>
+
+                <VBox spacing="12.0" styleClass="dashboard-card">
+                    <Label text="Dernières ventes" styleClass="dashboard-heading"/>
+                    <TableView fx:id="ventesTable" prefHeight="192.0" styleClass="dashboard-table">
+                        <columns>
+                            <TableColumn fx:id="numeroVenteCol" text="N°" prefWidth="40.0" sortable="false"/>
+                            <TableColumn fx:id="dateVenteCol" text="Date" prefWidth="115.0" sortable="false"/>
+                            <TableColumn fx:id="montantVenteCol" text="Montant" prefWidth="100.0" sortable="false"/>
+                            <TableColumn fx:id="statutVenteCol" text="Statut" prefWidth="85.0" sortable="false"/>
+                        </columns>
+                        <placeholder><Label fx:id="ventesPlaceholder"/></placeholder>
+                    </TableView>
+                    <Button text="Voir l’historique des ventes" userData="BILANS"
+                            onAction="#handleNavigation" styleClass="secondary-button"/>
+                </VBox>
+            </GridPane>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -18,8 +18,8 @@
 
     <top>
         <VBox styleClass="page-header">
-            <Label text="Ventes" styleClass="page-title"/>
-            <Label text="Valider le panier (stock FEFO, ticket) et annuler une vente avec restitution"
+            <Label text="Annulation de vente" styleClass="page-title"/>
+            <Label text="Rechercher une vente et enregistrer son annulation"
                    styleClass="page-subtitle"/>
         </VBox>
     </top>
@@ -47,34 +47,8 @@
                             </padding>
 
                             <VBox spacing="12.0" styleClass="card">
-                                <Label text="Panier à valider" styleClass="card-heading"/>
-                                <Label fx:id="utilisateurLabel" styleClass="value-label"/>
-                                <Label fx:id="panierResumeLabel" styleClass="value-label" wrapText="true"/>
-                                <HBox alignment="CENTER_RIGHT" spacing="12.0">
-                                    <Label text="Montant du panier" styleClass="field-caption"/>
-                                    <Label fx:id="montantLabel" text="0,00" styleClass="total-label"/>
-                                </HBox>
-                                <HBox spacing="10.0">
-                                    <Button text="Actualiser le panier" onAction="#handleActualiserPanier"
-                                            styleClass="secondary-button"/>
-                                </HBox>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Valider la vente" styleClass="card-heading"/>
-                                <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                    <Label text="Client (facultatif)"/>
-                                    <TextField fx:id="clientIdField" editable="false"
-                                               promptText="Sélectionnez un client dans l'arbre"
-                                               prefWidth="210.0" styleClass="id-field"/>
-                                    <Button text="Valider la vente" onAction="#handleValiderVente"
-                                            styleClass="primary-button"/>
-                                </HBox>
-                                <Label fx:id="resultatLabel" styleClass="inline-message" wrapText="true"/>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
                                 <Label text="Annuler une vente validée" styleClass="card-heading"/>
+                                <Label fx:id="utilisateurLabel" styleClass="value-label"/>
                                 <HBox spacing="10.0" alignment="CENTER_LEFT">
                                     <Label text="Vente sélectionnée"/>
                                     <TextField fx:id="venteIdField" editable="false"
@@ -85,15 +59,7 @@
                                     <Button text="Annuler la vente" onAction="#handleAnnulerVente"
                                             styleClass="danger-button"/>
                                 </HBox>
-                            </VBox>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Ticket de la dernière vente" styleClass="card-heading"/>
-                                <Label fx:id="ticketLabel" styleClass="value-label" wrapText="true"/>
-                                <HBox spacing="10.0">
-                                    <Button text="Réafficher le ticket" onAction="#handleGenererTicket"
-                                            styleClass="secondary-button"/>
-                                </HBox>
+                                <Label fx:id="resultatLabel" styleClass="inline-message" wrapText="true"/>
                             </VBox>
                         </VBox>
                     </content>

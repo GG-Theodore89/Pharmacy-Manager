@@ -2,13 +2,14 @@ package com.pharmacie.ui;
 
 public enum Page {
 
+    ACCUEIL("Accueil", "/fxml/AccueilView.fxml"),
     COMPTE("Compte et accès", "/fxml/CompteView.fxml"),
     PRODUITS("Catalogue des produits", "/fxml/ProduitsView.fxml"),
     STOCK("Stock et lots", "/fxml/StockView.fxml"),
     FOURNISSEURS("Fournisseurs", "/fxml/FournisseursView.fxml"),
     APPROVISIONNEMENTS("Approvisionnements", "/fxml/ApprovisionnementsView.fxml"),
-    PANIER("Panier", "/fxml/PanierView.fxml"),
-    VENTES("Ventes", "/fxml/VentesView.fxml"),
+    PANIER("Nouvelle vente", "/fxml/PanierView.fxml"),
+    VENTES("Annulation de vente", "/fxml/VentesView.fxml"),
     TICKETS("Tickets", "/fxml/TicketsView.fxml"),
     CLIENTS("Clients", "/fxml/ClientsView.fxml"),
     ALERTES("Alertes", "/fxml/AlertesView.fxml"),
