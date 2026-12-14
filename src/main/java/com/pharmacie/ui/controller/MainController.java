@@ -59,7 +59,7 @@ public class MainController {
 
         actionContexte.setUserData(null);
         switch (page) {
-            case VENTES -> proposer("Nouvelle vente", Page.PANIER);
+            case VENTES -> proposer("Retour à l’historique", Page.BILANS);
             case BILANS -> proposer("Ouvrir les tickets", Page.TICKETS);
             case TICKETS -> proposer("Choisir une vente", Page.BILANS);
             default -> { }

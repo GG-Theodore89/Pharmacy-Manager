@@ -1,70 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.TreeView?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.pharmacie.ui.controller.VentesController"
-            styleClass="page-root">
-
-    <top>
-        <VBox styleClass="page-header">
-            <Label text="Annulation de vente" styleClass="page-title"/>
-            <Label text="Rechercher une vente et enregistrer son annulation"
-                   styleClass="page-subtitle"/>
-        </VBox>
-    </top>
-
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmacie.ui.controller.VentesController" styleClass="page-root">
+    <top><VBox styleClass="page-header"><Label text="Annulation de vente" styleClass="page-title"/></VBox></top>
     <center>
-        <SplitPane dividerPositions="0.3" styleClass="selection-split">
-            <items>
-                <VBox spacing="10.0" styleClass="selection-pane">
-                    <padding>
-                        <Insets top="20.0" right="14.0" bottom="20.0" left="20.0"/>
-                    </padding>
-                    <Label text="Rechercher" styleClass="card-heading"/>
-                    <TextField fx:id="rechercheField" promptText="Client ou référence"/>
-                    <Button text="Rechercher" onAction="#handleRechercher"
-                            styleClass="primary-button"/>
-                    <TreeView fx:id="arbreSelection" VBox.vgrow="ALWAYS"
-                              styleClass="selection-tree"/>
+        <ScrollPane fitToWidth="true" styleClass="page-scroll">
+            <content>
+                <VBox spacing="14.0" styleClass="stock-content">
+                    <VBox spacing="10.0" styleClass="dashboard-card">
+                        <HBox spacing="8.0">
+                            <TextField fx:id="rechercheField" promptText="N° de vente ou nom du client"
+                                       HBox.hgrow="ALWAYS" onAction="#handleRechercher"/>
+                            <Button text="Rechercher" onAction="#handleRechercher" styleClass="secondary-button"/>
+                        </HBox>
+                        <Label text="La recherche par nom couvre les 30 derniers jours." styleClass="field-caption"/>
+                        <TableView fx:id="ventesAnnulationTable" prefHeight="200.0" styleClass="dashboard-table">
+                            <columns>
+                                <TableColumn fx:id="referenceCol" text="N°" prefWidth="70.0"/>
+                                <TableColumn fx:id="dateCol" text="Date et heure" prefWidth="150.0" sortable="false"/>
+                                <TableColumn fx:id="montantCol" text="Montant" prefWidth="125.0" sortable="false"/>
+                                <TableColumn fx:id="statutCol" text="Statut" prefWidth="90.0"/>
+                            </columns>
+                            <placeholder><Label text="Aucune vente affichée"/></placeholder>
+                        </TableView>
+                    </VBox>
+                    <VBox spacing="10.0" styleClass="dashboard-card">
+                        <Label fx:id="venteSelectionLabel" text="Sélectionnez une vente." styleClass="dashboard-heading"/>
+                        <Label fx:id="utilisateurLabel" styleClass="field-caption"/>
+                        <Label text="Motif de l’annulation"/>
+                        <TextField fx:id="motifField" promptText="Obligatoire" accessibleText="Motif de l’annulation"/>
+                        <FlowPane hgap="10.0" vgap="8.0" rowValignment="CENTER">
+                            <Button text="Annuler la vente" onAction="#handleAnnulerVente" styleClass="danger-button"/>
+                            <Label fx:id="resultatLabel" wrapText="true" styleClass="inline-message"/>
+                        </FlowPane>
+                    </VBox>
                 </VBox>
-
-                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll">
-                    <content>
-                        <VBox spacing="18.0" styleClass="page-content">
-                            <padding>
-                                <Insets top="24.0" right="28.0" bottom="28.0" left="28.0"/>
-                            </padding>
-
-                            <VBox spacing="12.0" styleClass="card">
-                                <Label text="Annuler une vente validée" styleClass="card-heading"/>
-                                <Label fx:id="utilisateurLabel" styleClass="value-label"/>
-                                <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                    <Label text="Vente sélectionnée"/>
-                                    <TextField fx:id="venteIdField" editable="false"
-                                               promptText="Sélectionnez une vente dans l'arbre"
-                                               prefWidth="210.0" styleClass="id-field"/>
-                                    <Label text="Motif"/>
-                                    <TextField fx:id="motifField" promptText="Obligatoire" prefWidth="220.0"/>
-                                    <Button text="Annuler la vente" onAction="#handleAnnulerVente"
-                                            styleClass="danger-button"/>
-                                </HBox>
-                                <Label fx:id="resultatLabel" styleClass="inline-message" wrapText="true"/>
-                            </VBox>
-                        </VBox>
-                    </content>
-                </ScrollPane>
-            </items>
-        </SplitPane>
+            </content>
+        </ScrollPane>
     </center>
 </BorderPane>
