@@ -198,7 +198,7 @@ public class AccueilController {
         };
     }
 
-    private static String libelleAlerte(TypeAlerte type) {
+    static String libelleAlerte(TypeAlerte type) {
         return switch (type) {
             case PERIME -> "Périmé";
             case RUPTURE -> "Rupture";

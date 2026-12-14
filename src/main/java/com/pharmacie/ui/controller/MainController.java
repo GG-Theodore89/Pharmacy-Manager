@@ -62,7 +62,6 @@ public class MainController {
             case VENTES -> proposer("Nouvelle vente", Page.PANIER);
             case BILANS -> proposer("Ouvrir les tickets", Page.TICKETS);
             case TICKETS -> proposer("Choisir une vente", Page.BILANS);
-            case ALERTES -> proposer("Seuils par produit", Page.PRODUITS);
             default -> { }
         }
         boolean actionDisponible = actionContexte.getUserData() != null;
