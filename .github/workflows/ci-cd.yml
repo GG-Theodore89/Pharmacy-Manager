@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - last-dance
+      - main
 
 # Prevent concurrent pushes on last-dance from colliding on tags or builds.
 # cancel-in-progress is false so every push completes its own versioned build.
