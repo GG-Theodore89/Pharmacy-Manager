@@ -2,6 +2,7 @@ package com.pharmacie;
 
 import com.pharmacie.config.DatabaseConnection;
 import com.pharmacie.config.DatabaseInitializer;
+import com.pharmacie.config.DatabasePathResolver;
 import com.pharmacie.config.Services;
 import com.pharmacie.dao.AdminRecoveryDao;
 import com.pharmacie.dao.LigneVenteDao;
@@ -85,8 +86,8 @@ public class App extends Application implements PageNavigator {
     public void start(Stage stage) throws SQLException {
         this.stage = stage;
 
-        String databaseUrl = System.getProperty("pharmacie.db.url", "jdbc:sqlite:pharmacie.db");
-        DatabaseConnection database = new DatabaseConnection(databaseUrl.replaceFirst("^jdbc:sqlite:", ""));
+        String databasePath = DatabasePathResolver.resoudreCheminBase();
+        DatabaseConnection database = new DatabaseConnection(databasePath);
         DatabaseInitializer.initialiser(database);
         UtilisateurDao utilisateurDao = new UtilisateurDaoJdbc(database);
         AdminRecoveryDao adminRecoveryDao = new AdminRecoveryDaoJdbc(database);

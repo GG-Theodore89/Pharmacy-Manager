@@ -73,6 +73,25 @@
           </annotationProcessorPaths>
         </configuration>
       </plugin>
+      <!-- Executable JAR manifest (non-JavaFX Launcher for classpath packaging) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>com.pharmacie.Launcher</mainClass>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+      <!-- Copy runtime dependencies for jpackage -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.7.0</version>
+      </plugin>
       <!-- Run JavaFX application -->
       <plugin>
         <groupId>org.openjfx</groupId>

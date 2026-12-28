@@ -108,6 +108,121 @@ public final class DatabaseInitializer {
         END
         """;
 
+    private static final String[] DOMAIN_SCHEMA_STATEMENTS = {
+        """
+        CREATE TABLE IF NOT EXISTS client (
+            id        INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom       TEXT    NOT NULL,
+            prenom    TEXT    NOT NULL,
+            adresse   TEXT,
+            telephone TEXT,
+            email     TEXT,
+            ordonence TEXT,
+            actif     INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1))
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS fournisseur (
+            id        INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom       TEXT    NOT NULL,
+            telephone TEXT,
+            email     TEXT,
+            adresse   TEXT,
+            actif     INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1))
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS produit (
+            id             INTEGER PRIMARY KEY AUTOINCREMENT,
+            type           TEXT    NOT NULL CHECK (type IN ('MEDICAMENT', 'PARAPHARMACIE')),
+            nom            TEXT    NOT NULL,
+            description    TEXT,
+            prix_vente     DECIMAL(12,2) NOT NULL CHECK (typeof(prix_vente) IN ('integer', 'real') AND prix_vente >= 0 AND prix_vente = round(prix_vente, 2)),
+            seuil_alerte   INTEGER NOT NULL DEFAULT 0 CHECK (seuil_alerte >= 0),
+            actif          INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1)),
+            sur_ordonnance INTEGER CHECK (sur_ordonnance IN (0, 1))
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS approvisionnement (
+            id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+            date_approvisionnement TEXT    NOT NULL,
+            date_reception         TEXT    NOT NULL,
+            fournisseur_id         INTEGER REFERENCES fournisseur(id),
+            utilisateur_id         INTEGER NOT NULL REFERENCES utilisateur(id)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS lot (
+            id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+            approvisionnement_id INTEGER NOT NULL REFERENCES approvisionnement(id),
+            produit_id           INTEGER NOT NULL REFERENCES produit(id),
+            numero_lot           TEXT    NOT NULL,
+            date_peremption      TEXT    NOT NULL,
+            quantite_initiale    INTEGER NOT NULL CHECK (quantite_initiale > 0),
+            quantite_disponible  INTEGER NOT NULL,
+            UNIQUE (produit_id, numero_lot),
+            CHECK (quantite_disponible >= 0 AND quantite_disponible <= quantite_initiale)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS vente (
+            id               INTEGER PRIMARY KEY AUTOINCREMENT,
+            date_vente       TEXT    NOT NULL,
+            montant_total    DECIMAL(12,2) NOT NULL CHECK (typeof(montant_total) IN ('integer', 'real') AND montant_total >= 0 AND montant_total = round(montant_total, 2)),
+            statut           TEXT    NOT NULL CHECK (statut IN ('VALIDEE', 'ANNULEE')),
+            utilisateur_id   INTEGER NOT NULL REFERENCES utilisateur(id),
+            client_id        INTEGER REFERENCES client(id),
+            annule_par_id    INTEGER REFERENCES utilisateur(id),
+            date_annulation  TEXT,
+            motif_annulation TEXT,
+            CHECK (statut = 'VALIDEE' OR (date_annulation IS NOT NULL AND annule_par_id IS NOT NULL))
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS ligne_vente (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            vente_id      INTEGER NOT NULL REFERENCES vente(id),
+            produit_id    INTEGER NOT NULL REFERENCES produit(id),
+            quantite      INTEGER NOT NULL CHECK (quantite > 0),
+            prix_unitaire DECIMAL(12,2) NOT NULL CHECK (typeof(prix_unitaire) IN ('integer', 'real') AND prix_unitaire >= 0 AND prix_unitaire = round(prix_unitaire, 2))
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS vente_lot (
+            id                INTEGER PRIMARY KEY AUTOINCREMENT,
+            ligne_vente_id    INTEGER NOT NULL REFERENCES ligne_vente(id),
+            lot_id            INTEGER NOT NULL REFERENCES lot(id),
+            quantite_prelevee INTEGER NOT NULL CHECK (quantite_prelevee > 0)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS ticket (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            numero   TEXT    NOT NULL UNIQUE,
+            vente_id INTEGER NOT NULL UNIQUE REFERENCES vente(id)
+        )
+        """
+    };
+
+    private record IndexSpec(String table, String[] colonnes, String createSql) {
+    }
+
+    private static final IndexSpec[] DOMAIN_INDEXES = {
+        new IndexSpec("ligne_vente", new String[]{"vente_id"},
+            "CREATE INDEX IF NOT EXISTS idx_ligne_vente_vente ON ligne_vente (vente_id)"),
+        new IndexSpec("lot", new String[]{"approvisionnement_id"},
+            "CREATE INDEX IF NOT EXISTS idx_lot_approvisionnement ON lot (approvisionnement_id)"),
+        new IndexSpec("lot", new String[]{"produit_id", "date_peremption"},
+            "CREATE INDEX IF NOT EXISTS idx_lot_produit_peremption ON lot (produit_id, date_peremption)"),
+        new IndexSpec("vente", new String[]{"date_vente"},
+            "CREATE INDEX IF NOT EXISTS idx_vente_date ON vente (date_vente)"),
+        new IndexSpec("vente_lot", new String[]{"ligne_vente_id"},
+            "CREATE INDEX IF NOT EXISTS idx_vente_lot_ligne ON vente_lot (ligne_vente_id)"),
+        new IndexSpec("vente_lot", new String[]{"lot_id"},
+            "CREATE INDEX IF NOT EXISTS idx_vente_lot_lot ON vente_lot (lot_id)")
+    };
+
     private DatabaseInitializer() {
     }
 
@@ -135,9 +250,39 @@ public final class DatabaseInitializer {
             }
 
             garantirAdminUnique(databaseConnection);
+            creerTablesDomaineSiAbsentes(databaseConnection);
         } catch (SQLException exception) {
             throw new PharmacieException(
                 "Impossible d'initialiser ou de migrer le schéma d'authentification.", exception);
+        }
+    }
+
+    private static void creerTablesDomaineSiAbsentes(DatabaseConnection databaseConnection)
+        throws SQLException {
+        try (Connection connection = databaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try (Statement stmt = connection.createStatement()) {
+                for (String sql : DOMAIN_SCHEMA_STATEMENTS) {
+                    stmt.execute(sql);
+                }
+                for (IndexSpec index : DOMAIN_INDEXES) {
+                    Set<String> colonnes = lireColonnes(connection, index.table());
+                    boolean toutesPresentes = true;
+                    for (String col : index.colonnes()) {
+                        if (!colonnes.contains(col)) {
+                            toutesPresentes = false;
+                            break;
+                        }
+                    }
+                    if (toutesPresentes) {
+                        stmt.execute(index.createSql());
+                    }
+                }
+                connection.commit();
+            } catch (SQLException exception) {
+                rollbackSilencieux(connection, exception);
+                throw exception;
+            }
         }
     }
 
