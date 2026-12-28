@@ -5,6 +5,8 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
@@ -30,19 +32,24 @@
                         <Insets top="24.0" right="28.0" bottom="28.0" left="28.0"/>
                     </padding>
 
+                    <!-- Profil de la session courante -->
                     <VBox spacing="12.0" styleClass="card">
                         <Label fx:id="sessionLabel" styleClass="dashboard-heading" wrapText="true"/>
                         <GridPane hgap="14.0" vgap="8.0" styleClass="form-grid">
-                            <Label text="Nom"/>
-                            <Label fx:id="nomCompteLabel" GridPane.columnIndex="1"/>
-                            <Label text="Prénom" GridPane.rowIndex="1"/>
-                            <Label fx:id="prenomCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                            <Label text="E-mail" GridPane.rowIndex="2"/>
-                            <Label fx:id="emailCompteLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                            <Label text="Adresse" GridPane.rowIndex="3"/>
-                            <Label fx:id="adresseCompteLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                            <Label text="Statut" GridPane.rowIndex="4"/>
-                            <Label fx:id="statutCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                            <Label text="Nom d'utilisateur" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label fx:id="usernameCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <Label text="Rôle" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <Label fx:id="roleCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            <Label text="Nom" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                            <Label fx:id="nomCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                            <Label text="Prénom" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                            <Label fx:id="prenomCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                            <Label text="E-mail" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                            <Label fx:id="emailCompteLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                            <Label text="Adresse" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                            <Label fx:id="adresseCompteLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                            <Label text="Statut" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                            <Label fx:id="statutCompteLabel" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
                         </GridPane>
                         <HBox spacing="10.0">
                             <Button text="Se déconnecter" onAction="#handleDeconnexion"
@@ -50,44 +57,117 @@
                         </HBox>
                     </VBox>
 
-                    <VBox spacing="14.0" styleClass="card">
-                        <Label text="Créer un compte" styleClass="card-heading"/>
+                    <!-- Section réservée à l'unique administrateur -->
+                    <VBox fx:id="adminSection" spacing="18.0" visible="false" managed="false">
 
-                        <GridPane hgap="14.0" vgap="10.0" styleClass="form-grid">
-                            <Label text="Nom" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                            <TextField fx:id="nomField" promptText="Nom"
-                                       GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <!-- Identifiants de l'administrateur -->
+                        <VBox spacing="14.0" styleClass="card">
+                            <Label text="Modifier le nom d'utilisateur administrateur" styleClass="card-heading"/>
+                            <GridPane hgap="14.0" vgap="10.0" styleClass="form-grid">
+                                <Label text="Nouveau nom d'utilisateur" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                <TextField fx:id="nouveauUsernameAdminField" promptText="Nouveau nom d'utilisateur"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                <Label text="Mot de passe actuel" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                <PasswordField fx:id="mdpPourUsernameField" promptText="Mot de passe actuel"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            </GridPane>
+                            <Label fx:id="messageUsernameAdminLabel" styleClass="inline-message" wrapText="true"/>
+                            <HBox spacing="10.0">
+                                <Button text="Mettre à jour le nom d'utilisateur"
+                                        onAction="#handleChangerUsernameAdmin"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
 
-                            <Label text="Prénom" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                            <TextField fx:id="prenomField" promptText="Prénom"
-                                       GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <VBox spacing="14.0" styleClass="card">
+                            <Label text="Modifier le mot de passe administrateur" styleClass="card-heading"/>
+                            <GridPane hgap="14.0" vgap="10.0" styleClass="form-grid">
+                                <Label text="Mot de passe actuel" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                <PasswordField fx:id="mdpActuelAdminField" promptText="Mot de passe actuel"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                <Label text="Nouveau mot de passe" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                <PasswordField fx:id="nouveauMdpAdminField" promptText="Nouveau mot de passe"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                <Label fx:id="nouveauMdpAdminSuggestionLabel"
+                                       styleClass="field-caption"
+                                       wrapText="true"
+                                       visible="false"
+                                       managed="false"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                <Label text="Confirmer le nouveau mot de passe" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                                <PasswordField fx:id="confirmationMdpAdminField" promptText="Confirmation"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                            </GridPane>
+                            <Label fx:id="messageMdpAdminLabel" styleClass="inline-message" wrapText="true"/>
+                            <HBox spacing="10.0">
+                                <Button text="Mettre à jour le mot de passe"
+                                        onAction="#handleChangerMotDePasseAdmin"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
 
-                            <Label text="Adresse" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                            <TextField fx:id="adresseField" promptText="Adresse"
+                        <!-- Création d'un compte utilisateur ordinaire (USER uniquement) -->
+                        <VBox spacing="14.0" styleClass="card">
+                            <Label text="Créer un compte utilisateur (rôle USER)" styleClass="card-heading"/>
+                            <Label text="Les comptes créés ici reçoivent automatiquement le rôle utilisateur standard."
+                                   styleClass="field-caption" wrapText="true"/>
+
+                            <GridPane hgap="14.0" vgap="10.0" styleClass="form-grid">
+                                <Label text="Nom d'utilisateur *" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                <TextField fx:id="usernameField" promptText="ex. pharmacien1"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                                <Label text="Mot de passe *" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                <PasswordField fx:id="motDePasseField" promptText="Minimum 8 caractères"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                <Label fx:id="motDePasseSuggestionLabel"
+                                       styleClass="field-caption"
+                                       wrapText="true"
+                                       visible="false"
+                                       managed="false"
                                        GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-                            <Label text="E-mail" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-                            <TextField fx:id="emailField" promptText="nom@pharmacie.fr"
-                                       GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                <Label text="Nom" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                                <TextField fx:id="nomField" promptText="Nom (optionnel)"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="3"/>
 
-                            <Label text="Mot de passe" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-                            <PasswordField fx:id="motDePasseField" promptText="Mot de passe"
+                                <Label text="Prénom" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                                <TextField fx:id="prenomField" promptText="Prénom (optionnel)"
                                            GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-                            <Label fx:id="motDePasseSuggestionLabel"
-                                   styleClass="field-caption"
-                                   wrapText="true"
-                                   visible="false"
-                                   managed="false"
-                                   GridPane.columnIndex="1" GridPane.rowIndex="5"/>
-                        </GridPane>
 
-                        <Label fx:id="messageLabel" styleClass="inline-message" wrapText="true"/>
-                        <HBox spacing="10.0">
-                            <Button text="Créer le compte" onAction="#handleInscrire"
-                                    styleClass="primary-button"/>
-                            <Button text="Effacer" onAction="#handleEffacer"
-                                    styleClass="secondary-button"/>
-                        </HBox>
+                                <Label text="E-mail" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                                <TextField fx:id="emailField" promptText="nom@pharmacie.fr (optionnel)"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+                                <Label text="Adresse" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                                <TextField fx:id="adresseField" promptText="Adresse (optionnel)"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+                            </GridPane>
+
+                            <Label fx:id="messageLabel" styleClass="inline-message" wrapText="true"/>
+                            <HBox spacing="10.0">
+                                <Button text="Créer le compte utilisateur" onAction="#handleCreerUtilisateur"
+                                        styleClass="primary-button"/>
+                                <Button text="Effacer" onAction="#handleEffacer"
+                                        styleClass="secondary-button"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- Liste des comptes existants -->
+                        <VBox spacing="12.0" styleClass="card">
+                            <Label text="Comptes enregistrés" styleClass="card-heading"/>
+                            <TableView fx:id="utilisateursTable" prefHeight="220.0">
+                                <columns>
+                                    <TableColumn fx:id="colId" text="ID" prefWidth="55.0"/>
+                                    <TableColumn fx:id="colUsername" text="Nom d'utilisateur" prefWidth="170.0"/>
+                                    <TableColumn fx:id="colNom" text="Nom" prefWidth="120.0"/>
+                                    <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="120.0"/>
+                                    <TableColumn fx:id="colEmail" text="E-mail" prefWidth="180.0"/>
+                                    <TableColumn fx:id="colRole" text="Rôle" prefWidth="110.0"/>
+                                    <TableColumn fx:id="colStatut" text="Statut" prefWidth="90.0"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
                     </VBox>
                 </VBox>
             </content>

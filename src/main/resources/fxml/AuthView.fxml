@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -15,49 +16,115 @@
             fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="auth-scroll">
     <content>
         <StackPane styleClass="auth-scene">
-            <VBox alignment="CENTER" spacing="14.0" maxWidth="480.0" maxHeight="-Infinity" styleClass="auth-card">
+            <VBox alignment="CENTER" spacing="14.0" maxWidth="520.0" maxHeight="-Infinity" styleClass="auth-card">
                 <Label text="Pharmacy Manager" styleClass="auth-brand"/>
-                <TabPane fx:id="authTabs" tabClosingPolicy="UNAVAILABLE" styleClass="stock-tabs, auth-tabs">
-                    <tabs>
-                        <Tab fx:id="connexionTab" text="Connexion">
-                            <content>
-                                <VBox spacing="10.0" styleClass="auth-form">
-                                    <Label text="Adresse e-mail"/>
-                                    <TextField fx:id="connexionEmailField" promptText="nom@exemple.fr"
-                                               accessibleText="Adresse e-mail"/>
-                                    <Label text="Mot de passe"/>
-                                    <PasswordField fx:id="connexionMotDePasseField" accessibleText="Mot de passe"
-                                                   onAction="#handleConnexion"/>
-                                    <Label fx:id="connexionErreurLabel" wrapText="true" styleClass="auth-error"/>
-                                    <Button text="Se connecter" onAction="#handleConnexion" maxWidth="Infinity"
-                                            defaultButton="true" styleClass="primary-button"/>
-                                </VBox>
-                            </content>
-                        </Tab>
-                        <Tab fx:id="inscriptionTab" text="Inscription">
-                            <content>
-                                <VBox spacing="7.0" styleClass="auth-form">
-                                    <Label text="Nom"/>
-                                    <TextField fx:id="nomField" accessibleText="Nom"/>
-                                    <Label text="Prénom"/>
-                                    <TextField fx:id="prenomField" accessibleText="Prénom"/>
-                                    <Label text="Adresse"/>
-                                    <TextField fx:id="adresseField" accessibleText="Adresse"/>
-                                    <Label text="Adresse e-mail"/>
-                                    <TextField fx:id="inscriptionEmailField" accessibleText="Adresse e-mail"/>
-                                    <Label text="Mot de passe"/>
-                                    <PasswordField fx:id="inscriptionMotDePasseField" accessibleText="Mot de passe"
-                                                   onAction="#handleInscription"/>
-                                    <Label fx:id="inscriptionMotDePasseSuggestionLabel" styleClass="field-caption"
-                                           wrapText="true" visible="false" managed="false"/>
-                                    <Label fx:id="inscriptionErreurLabel" wrapText="true" styleClass="auth-error"/>
-                                    <Button text="Créer mon compte" onAction="#handleInscription" maxWidth="Infinity"
-                                            defaultButton="true" styleClass="primary-button"/>
-                                </VBox>
-                            </content>
-                        </Tab>
-                    </tabs>
-                </TabPane>
+
+                <!-- 1. Formulaire de connexion (aucune inscription publique) -->
+                <VBox fx:id="connexionPane" spacing="10.0" maxWidth="Infinity" styleClass="auth-form">
+                    <Label text="Connexion" styleClass="dashboard-heading"/>
+                    <Label text="Nom d'utilisateur"/>
+                    <TextField fx:id="connexionUsernameField" promptText="Nom d'utilisateur"
+                               accessibleText="Nom d'utilisateur"/>
+                    <Label text="Mot de passe"/>
+                    <PasswordField fx:id="connexionMotDePasseField" accessibleText="Mot de passe"
+                                   onAction="#handleConnexion"/>
+                    <Label fx:id="connexionErreurLabel" wrapText="true" styleClass="auth-error"/>
+                    <Button text="Se connecter" onAction="#handleConnexion" maxWidth="Infinity"
+                            defaultButton="true" styleClass="primary-button"/>
+                    <Hyperlink text="Mot de passe oublié ? (Administrateur)"
+                               onAction="#handleOuvrirRecuperation"/>
+                    <Label text="Les comptes sont créés uniquement par l'administrateur."
+                           wrapText="true" styleClass="field-caption"/>
+                </VBox>
+
+                <!-- 2. Changement obligatoire du mot de passe initial administrateur -->
+                <VBox fx:id="changementMotDePassePane" spacing="10.0" maxWidth="Infinity"
+                      visible="false" managed="false" styleClass="auth-form">
+                    <Label text="Changement de mot de passe requis" styleClass="dashboard-heading"/>
+                    <Label text="Première connexion de l'administrateur : veuillez remplacer le mot de passe par défaut. Un code de récupération unique sera ensuite généré."
+                           wrapText="true" styleClass="field-caption"/>
+                    <Label text="Mot de passe actuel"/>
+                    <PasswordField fx:id="mdpActuelField" accessibleText="Mot de passe actuel"/>
+                    <Label text="Nouveau mot de passe"/>
+                    <PasswordField fx:id="nouveauMdpField" accessibleText="Nouveau mot de passe"/>
+                    <Label fx:id="nouveauMdpSuggestionLabel" styleClass="field-caption"
+                           wrapText="true" visible="false" managed="false"/>
+                    <Label text="Confirmer le nouveau mot de passe"/>
+                    <PasswordField fx:id="confirmationMdpField" accessibleText="Confirmer le nouveau mot de passe"
+                                   onAction="#handleChangementMotDePasseObligatoire"/>
+                    <Label fx:id="changementMdpErreurLabel" wrapText="true" styleClass="auth-error"/>
+                    <Button text="Enregistrer et générer le code de récupération"
+                            onAction="#handleChangementMotDePasseObligatoire"
+                            maxWidth="Infinity" styleClass="primary-button"/>
+                    <Button text="Annuler et se déconnecter" onAction="#handleAnnulerChangementMotDePasse"
+                            maxWidth="Infinity" styleClass="secondary-button"/>
+                </VBox>
+
+                <!-- 3. Présentation et confirmation obligatoire du code de récupération -->
+                <VBox fx:id="confirmationCodePane" spacing="10.0" maxWidth="Infinity"
+                      visible="false" managed="false" styleClass="auth-form">
+                    <Label fx:id="confirmationCodeTitreLabel" text="Code de récupération administrateur"
+                           styleClass="dashboard-heading"/>
+                    <Label text="Conservez ce code en lieu sûr. Il est indispensable pour récupérer l'accès administrateur en cas d'oubli du mot de passe. Il est à usage unique et ne sera plus affiché après confirmation."
+                           wrapText="true" styleClass="field-caption"/>
+                    <HBox spacing="8.0">
+                        <TextField fx:id="codeRecuperationAfficheField" editable="false"
+                                   HBox.hgrow="ALWAYS" styleClass="id-field"
+                                   accessibleText="Code de récupération"/>
+                        <Button text="Copier" onAction="#handleCopierCodeRecuperation"
+                                styleClass="secondary-button"/>
+                    </HBox>
+                    <Label fx:id="copieCodeFeedbackLabel" styleClass="inline-message"
+                           wrapText="true" visible="false" managed="false"/>
+                    <CheckBox fx:id="confirmationSauvegardeCheckBox"
+                              text="Je confirme avoir sauvegardé ce code de récupération en lieu sûr."
+                              wrapText="true"/>
+                    <Label fx:id="confirmationCodeErreurLabel" wrapText="true" styleClass="auth-error"/>
+                    <Button fx:id="terminerSetupButton" text="Terminer et accéder à l'application"
+                            onAction="#handleConfirmerCodeRecuperation"
+                            disable="true" maxWidth="Infinity" styleClass="primary-button"/>
+                    <Button text="Se déconnecter" onAction="#handleAnnulerChangementMotDePasse"
+                            maxWidth="Infinity" styleClass="secondary-button"/>
+                </VBox>
+
+                <!-- 4. Récupération administrateur : saisie du code -->
+                <VBox fx:id="saisieCodeRecuperationPane" spacing="10.0" maxWidth="Infinity"
+                      visible="false" managed="false" styleClass="auth-form">
+                    <Label text="Récupération administrateur" styleClass="dashboard-heading"/>
+                    <Label text="Saisissez le code de récupération à usage unique de l'administrateur."
+                           wrapText="true" styleClass="field-caption"/>
+                    <Label text="Code de récupération"/>
+                    <TextField fx:id="codeRecuperationInputField"
+                               promptText="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+                               onAction="#handleVerifierCodeRecuperation"
+                               accessibleText="Code de récupération"/>
+                    <Label fx:id="verificationCodeErreurLabel" wrapText="true" styleClass="auth-error"/>
+                    <Button text="Vérifier le code" onAction="#handleVerifierCodeRecuperation"
+                            maxWidth="Infinity" styleClass="primary-button"/>
+                    <Button text="Retour à la connexion" onAction="#handleRetourConnexion"
+                            maxWidth="Infinity" styleClass="secondary-button"/>
+                </VBox>
+
+                <!-- 5. Récupération administrateur : nouveau mot de passe -->
+                <VBox fx:id="nouveauMdpRecuperationPane" spacing="10.0" maxWidth="Infinity"
+                      visible="false" managed="false" styleClass="auth-form">
+                    <Label text="Nouveau mot de passe administrateur" styleClass="dashboard-heading"/>
+                    <Label text="Code vérifié. Choisissez un nouveau mot de passe sécurisé. L'ancien code sera invalidé et remplacé par un nouveau code après validation."
+                           wrapText="true" styleClass="field-caption"/>
+                    <Label text="Nouveau mot de passe"/>
+                    <PasswordField fx:id="resetNouveauMdpField" accessibleText="Nouveau mot de passe"/>
+                    <Label fx:id="resetMdpSuggestionLabel" styleClass="field-caption"
+                           wrapText="true" visible="false" managed="false"/>
+                    <Label text="Confirmer le nouveau mot de passe"/>
+                    <PasswordField fx:id="resetConfirmationMdpField"
+                                   accessibleText="Confirmer le nouveau mot de passe"
+                                   onAction="#handleReinitialiserMotDePasse"/>
+                    <Label fx:id="resetMdpErreurLabel" wrapText="true" styleClass="auth-error"/>
+                    <Button text="Réinitialiser le mot de passe" onAction="#handleReinitialiserMotDePasse"
+                            maxWidth="Infinity" styleClass="primary-button"/>
+                    <Button text="Annuler" onAction="#handleRetourConnexion"
+                            maxWidth="Infinity" styleClass="secondary-button"/>
+                </VBox>
             </VBox>
         </StackPane>
     </content>

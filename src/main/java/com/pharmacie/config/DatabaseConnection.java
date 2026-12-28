@@ -68,6 +68,7 @@ public final class DatabaseConnection {
     private void enableForeignKeys(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
             statement.execute("PRAGMA foreign_keys = ON");
+            statement.execute("PRAGMA busy_timeout = 5000");
         }
     }
 }
