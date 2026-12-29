@@ -1,15 +1,22 @@
 package com.pharmacie.dto;
 
 public class NouvelUtilisateur {
-    private String nom;
-    private String prenom;
-    private String adresse;
-    private String email;
-    private String motDePasse;
-    private boolean actif;
+    private final String username;
+    private final String nom;
+    private final String prenom;
+    private final String adresse;
+    private final String email;
+    private final String motDePasse;
+    private final boolean actif;
 
-    public NouvelUtilisateur(String nom, String prenom, String adresse,
-                             String email, String motDePasse, boolean actif) {
+    public NouvelUtilisateur(String username,
+                             String nom,
+                             String prenom,
+                             String adresse,
+                             String email,
+                             String motDePasse,
+                             boolean actif) {
+        this.username = username;
         this.nom = nom;
         this.prenom = prenom;
         this.adresse = adresse;
@@ -18,9 +25,21 @@ public class NouvelUtilisateur {
         this.actif = actif;
     }
 
-    public NouvelUtilisateur(String nom, String prenom, String adresse,
-                             String email, String motDePasse) {
-        this(nom, prenom, adresse, email, motDePasse, true);
+    public NouvelUtilisateur(String username,
+                             String nom,
+                             String prenom,
+                             String adresse,
+                             String email,
+                             String motDePasse) {
+        this(username, nom, prenom, adresse, email, motDePasse, true);
+    }
+
+    public NouvelUtilisateur(String username, String motDePasse) {
+        this(username, "", "", null, null, motDePasse, true);
+    }
+
+    public String getUsername() {
+        return username;
     }
 
     public String getNom() {

@@ -1,3 +1,6 @@
 package com.pharmacie.model;
 
-public enum Role { PHARMACIEN, PREPARATEUR }
+public enum Role {
+    ADMIN,
+    USER
+}

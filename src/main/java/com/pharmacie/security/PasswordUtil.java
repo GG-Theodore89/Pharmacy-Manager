@@ -21,6 +21,9 @@ public class PasswordUtil {
 
     // Hash a password
     public static String hash(String password) {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Le mot de passe ne peut pas être vide.");
+        }
         return BCrypt.hashpw(
             password,
             BCrypt.gensalt(WORK_FACTOR)

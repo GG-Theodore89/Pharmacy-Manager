@@ -1,0 +1,329 @@
+name: CI/CD Windows Installer (last-dance)
+
+on:
+  push:
+    branches:
+      - last-dance
+      - main
+
+# Prevent concurrent pushes on last-dance from colliding on tags or builds.
+# cancel-in-progress is false so every push completes its own versioned build.
+concurrency:
+  group: ci-cd-last-dance
+  cancel-in-progress: false
+
+# Least privilege at workflow level; each job requests only what it needs.
+permissions: {}
+
+env:
+  APP_NAME: PharmacyManager
+  APP_VENDOR: PharmacyManager
+  APP_DESCRIPTION: Pharmacy Manager Desktop Application
+  MAIN_CLASS: com.pharmacie.Launcher
+  JAVA_VERSION: '25'
+  # Fixed UpgradeCode so future installers upgrade in place while preserving user data.
+  WIN_UPGRADE_UUID: 7c4f2b8a-9e31-4d62-b510-8a3f9d2e6c14
+  JLINK_MODULES: java.base,java.desktop,java.logging,java.naming,java.prefs,java.scripting,java.sql,java.xml,jdk.charsets,jdk.crypto.ec,jdk.unsupported
+
+jobs:
+  build-and-test:
+    name: Compile and Run Automated Tests
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:
+      maven_version: ${{ steps.version.outputs.maven_version }}
+      base_version: ${{ steps.version.outputs.base_version }}
+      app_version: ${{ steps.version.outputs.app_version }}
+      git_tag: ${{ steps.version.outputs.git_tag }}
+      build_timestamp: ${{ steps.version.outputs.build_timestamp }}
+      artifact_name: ${{ steps.version.outputs.artifact_name }}
+      installer_name: ${{ steps.version.outputs.installer_name }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compute version and build metadata
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content -Path "pom.xml" -Raw
+          $mavenVersion = $pom.project.version.Trim()
+          if ([string]::IsNullOrWhiteSpace($mavenVersion)) {
+            throw "Could not read project.version from pom.xml"
+          }
+
+          # Strip -SNAPSHOT and normalize to MAJOR.MINOR.PATCH for display/tagging.
+          $clean = $mavenVersion -replace '-SNAPSHOT$', ''
+          $parts = $clean.Split('.')
+          $major = if ($parts.Length -ge 1) { [int]$parts[0] } else { 1 }
+          $minor = if ($parts.Length -ge 2) { [int]$parts[1] } else { 0 }
+          $patch = if ($parts.Length -ge 3) { [int]$parts[2] } else { 0 }
+          $baseVersion = "$major.$minor.$patch"
+
+          $runNumber = [int]"${{ github.run_number }}"
+          $runAttempt = [int]"${{ github.run_attempt }}"
+
+          if ($runNumber -gt 65535) {
+            throw "GitHub run_number ($runNumber) exceeds Windows MSI version component limit (65535)."
+          }
+
+          # jpackage --app-version requires strictly numeric MAJOR.MINOR.BUILD on Windows.
+          $appVersion = "$major.$minor.$runNumber"
+
+          $gitTag = "v$baseVersion-build.$runNumber"
+          if ($runAttempt -gt 1) {
+            $gitTag = "$gitTag-attempt.$runAttempt"
+          }
+
+          $branchSafe = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
+          $installerName = "$env:APP_NAME-$gitTag.exe"
+          $artifactName = "$env:APP_NAME-$branchSafe-$gitTag"
+          $timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+
+          "maven_version=$mavenVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "base_version=$baseVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "app_version=$appVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "git_tag=$gitTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "build_timestamp=$timestamp" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "installer_name=$installerName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "artifact_name=$artifactName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          Write-Host "Maven version : $mavenVersion"
+          Write-Host "Base version  : $baseVersion"
+          Write-Host "MSI version   : $appVersion"
+          Write-Host "Git tag       : $gitTag"
+          Write-Host "Installer     : $installerName"
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }} (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Compile project
+        run: mvn -B compile
+
+      - name: Run complete test suite
+        run: mvn -B test
+
+  package-windows:
+    name: Package Windows EXE Installer
+    needs: build-and-test
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }} (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Process resources and compile application
+        run: mvn -B process-resources compile
+
+      - name: Generate build metadata file
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "target/classes" | Out-Null
+          New-Item -ItemType Directory -Force -Path "target/installer" | Out-Null
+          $content = @(
+            "app.name=$env:APP_NAME"
+            "app.version=${{ needs.build-and-test.outputs.app_version }}"
+            "base.maven.version=${{ needs.build-and-test.outputs.maven_version }}"
+            "normalized.base.version=${{ needs.build-and-test.outputs.base_version }}"
+            "git.tag=${{ needs.build-and-test.outputs.git_tag }}"
+            "git.branch=${{ github.ref_name }}"
+            "git.sha=${{ github.sha }}"
+            "github.run_id=${{ github.run_id }}"
+            "github.run_number=${{ github.run_number }}"
+            "github.run_attempt=${{ github.run_attempt }}"
+            "build.timestamp=${{ needs.build-and-test.outputs.build_timestamp }}"
+          )
+          $content | Set-Content -Path "target/classes/build-info.properties" -Encoding UTF8
+          $content | Set-Content -Path "target/installer/build-info.properties" -Encoding UTF8
+
+      - name: Build application JAR (tests already passed)
+        run: mvn -B jar:jar
+
+      - name: Collect runtime dependencies only (exclude provided and test scopes)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "target/jpackage-input" | Out-Null
+          mvn -B dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/jpackage-input
+          $mainJar = "target/pharmacie-project-${{ needs.build-and-test.outputs.maven_version }}.jar"
+          if (-not (Test-Path $mainJar)) {
+            throw "Expected application JAR not found: $mainJar"
+          }
+          Copy-Item -Path $mainJar -Destination "target/jpackage-input/" -Force
+
+          # Guarantee no development database or test/provided dependencies are bundled.
+          $dbFiles = Get-ChildItem -Path "target/jpackage-input" -Recurse -Include "*.db","*.sqlite","*.sqlite3","*.db-wal","*.db-shm"
+          if ($dbFiles) {
+            throw "Development database file detected in packaging input: $($dbFiles.FullName -join ', ')"
+          }
+          $forbidden = Get-ChildItem -Path "target/jpackage-input" -Include "*junit*","*lombok*"
+          if ($forbidden) {
+            throw "Development/test dependency detected in packaging input: $($forbidden.Name -join ', ')"
+          }
+
+          Write-Host "Packaged JARs:"
+          Get-ChildItem -Path "target/jpackage-input" | Select-Object Name, Length
+
+      - name: Ensure WiX Toolset is installed
+        shell: pwsh
+        run: |
+          if (Get-Command light.exe -ErrorAction SilentlyContinue) {
+            Write-Host "WiX Toolset v3 already available: $((Get-Command light.exe).Source)"
+            exit 0
+          }
+          if (Get-Command wix.exe -ErrorAction SilentlyContinue) {
+            Write-Host "WiX Toolset v4+ already available: $((Get-Command wix.exe).Source)"
+            exit 0
+          }
+          Write-Host "Installing WiX Toolset v3.11.2 via Chocolatey..."
+          choco install wixtoolset --version=3.11.2 --no-progress -y
+          $wixBin = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          if (-not (Test-Path "$wixBin\light.exe")) {
+            throw "WiX Toolset installation did not provide light.exe at $wixBin"
+          }
+          $wixBin | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Build bundled Java runtime image with jlink
+        shell: pwsh
+        run: |
+          if (Test-Path "target/runtime-image") {
+            Remove-Item -Path "target/runtime-image" -Recurse -Force
+          }
+          jlink `
+            --add-modules "$env:JLINK_MODULES" `
+            --strip-debug `
+            --no-header-files `
+            --no-man-pages `
+            --compress=zip-6 `
+            --output "target/runtime-image"
+          if ($LASTEXITCODE -ne 0) {
+            throw "jlink failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Generate Windows EXE installer with jpackage
+        shell: pwsh
+        run: |
+          $mainJarName = "pharmacie-project-${{ needs.build-and-test.outputs.maven_version }}.jar"
+          $appVersion = "${{ needs.build-and-test.outputs.app_version }}"
+          $targetExeName = "${{ needs.build-and-test.outputs.installer_name }}"
+
+          jpackage `
+            --type exe `
+            --name "$env:APP_NAME" `
+            --app-version "$appVersion" `
+            --vendor "$env:APP_VENDOR" `
+            --description "$env:APP_DESCRIPTION" `
+            --input "target/jpackage-input" `
+            --main-jar "$mainJarName" `
+            --main-class "$env:MAIN_CLASS" `
+            --runtime-image "target/runtime-image" `
+            --dest "target/installer" `
+            --java-options "-Dpharmacie.mode=packaged" `
+            --java-options "--enable-native-access=ALL-UNNAMED" `
+            --win-upgrade-uuid "$env:WIN_UPGRADE_UUID" `
+            --win-dir-chooser `
+            --win-menu `
+            --win-menu-group "Pharmacy Manager" `
+            --win-shortcut `
+            --win-per-user-install
+          if ($LASTEXITCODE -ne 0) {
+            throw "jpackage failed with exit code $LASTEXITCODE"
+          }
+
+          $generated = Get-ChildItem -Path "target/installer" -Filter "*.exe" | Select-Object -First 1
+          if (-not $generated) {
+            throw "No .exe installer was produced in target/installer."
+          }
+
+          $finalPath = Join-Path "target/installer" $targetExeName
+          if ($generated.FullName -ne (Resolve-Path -LiteralPath "target/installer").Path + "\" + $targetExeName) {
+            Move-Item -Path $generated.FullName -Destination $finalPath -Force
+          }
+
+          $sizeMb = [Math]::Round((Get-Item $finalPath).Length / 1MB, 2)
+          Write-Host "Successfully built installer: $finalPath ($sizeMb MB)"
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.build-and-test.outputs.artifact_name }}
+          path: |
+            target/installer/${{ needs.build-and-test.outputs.installer_name }}
+            target/installer/build-info.properties
+          retention-days: 30
+          if-no-files-found: error
+
+  create-tag:
+    name: Create and Push Version Git Tag
+    needs:
+      - build-and-test
+      - package-windows
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository with full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create and push unique annotated Git tag
+        shell: pwsh
+        run: |
+          $tag = "${{ needs.build-and-test.outputs.git_tag }}"
+          $sha = "${{ github.sha }}"
+          $branch = "${{ github.ref_name }}"
+          $baseVersion = "${{ needs.build-and-test.outputs.base_version }}"
+          $mavenVersion = "${{ needs.build-and-test.outputs.maven_version }}"
+          $appVersion = "${{ needs.build-and-test.outputs.app_version }}"
+
+          # Refuse to overwrite any existing local or remote tag.
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            throw "Tag '$tag' already exists on origin. Refusing to overwrite."
+          } elseif ($LASTEXITCODE -ne 2) {
+            throw "git ls-remote failed with exit code $LASTEXITCODE."
+          }
+
+          if (git tag -l $tag) {
+            throw "Tag '$tag' already exists locally. Refusing to overwrite."
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          $message = @"
+          Pharmacy Manager $tag
+          Base Maven Version: $mavenVersion ($baseVersion)
+          Installer MSI Version: $appVersion
+          Branch: $branch
+          Commit: $sha
+          Run: #${{ github.run_number }} (attempt ${{ github.run_attempt }})
+          "@
+
+          git tag -a $tag $sha -m $message
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to create tag '$tag'."
+          }
+
+          git push origin "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to push tag '$tag'."
+          }
+
+          Write-Host "Successfully created and pushed tag '$tag' -> $sha"

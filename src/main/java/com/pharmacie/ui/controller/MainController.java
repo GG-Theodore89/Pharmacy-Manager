@@ -44,7 +44,8 @@ public class MainController {
     private void initialize() {
         Utilisateur utilisateur = sessionManager.getUtilisateurConnecte();
         if (utilisateur != null) {
-            utilisateurLabel.setText(utilisateur.getPrenom() + " " + utilisateur.getNom());
+            String role = utilisateur.isAdmin() ? "Administrateur" : "Utilisateur";
+            utilisateurLabel.setText(utilisateur.getNomAffichage() + " (" + role + ")");
         }
     }
 

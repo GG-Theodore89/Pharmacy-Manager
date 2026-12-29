@@ -1,12 +1,16 @@
 package com.pharmacie;
 
 import com.pharmacie.config.DatabaseConnection;
+import com.pharmacie.config.DatabaseInitializer;
+import com.pharmacie.config.DatabasePathResolver;
 import com.pharmacie.config.Services;
+import com.pharmacie.dao.AdminRecoveryDao;
 import com.pharmacie.dao.LigneVenteDao;
 import com.pharmacie.dao.LotDao;
 import com.pharmacie.dao.ProduitDao;
 import com.pharmacie.dao.UtilisateurDao;
 import com.pharmacie.dao.VenteDao;
+import com.pharmacie.dao.jdbc.AdminRecoveryDaoJdbc;
 import com.pharmacie.dao.jdbc.ClientDaoJdbc;
 import com.pharmacie.dao.jdbc.FournisseurDaoJdbc;
 import com.pharmacie.dao.jdbc.LigneVenteDaoJdbc;
@@ -15,6 +19,7 @@ import com.pharmacie.dao.jdbc.ProduitDaoJdbc;
 import com.pharmacie.dao.jdbc.UtilisateurDaoJdbc;
 import com.pharmacie.dao.jdbc.VenteDaoJdbc;
 import com.pharmacie.dao.jdbc.VenteLotDaoJdbc;
+import com.pharmacie.model.AdminSetupState;
 import com.pharmacie.security.SessionManager;
 import com.pharmacie.service.AuthService;
 import com.pharmacie.service.StockService;
@@ -81,9 +86,11 @@ public class App extends Application implements PageNavigator {
     public void start(Stage stage) throws SQLException {
         this.stage = stage;
 
-        UtilisateurDao utilisateurDao = new UtilisateurDaoJdbc();
-        String databaseUrl = System.getProperty("pharmacie.db.url", "jdbc:sqlite:pharmacie.db");
-        DatabaseConnection database = new DatabaseConnection(databaseUrl.replaceFirst("^jdbc:sqlite:", ""));
+        String databasePath = DatabasePathResolver.resoudreCheminBase();
+        DatabaseConnection database = new DatabaseConnection(databasePath);
+        DatabaseInitializer.initialiser(database);
+        UtilisateurDao utilisateurDao = new UtilisateurDaoJdbc(database);
+        AdminRecoveryDao adminRecoveryDao = new AdminRecoveryDaoJdbc(database);
         VenteLotDaoJdbc venteLotDao = new VenteLotDaoJdbc(database);
         LigneVenteDao ligneVenteDao = new LigneVenteDaoJdbc(database, venteLotDao);
         VenteDao venteDao = new VenteDaoJdbc(database, ligneVenteDao);
@@ -94,7 +101,8 @@ public class App extends Application implements PageNavigator {
         TicketService ticketService = new TicketServiceImpl(venteDao);
 
         sessionManager = new SessionManager();
-        AuthService authService = new AuthServiceImpl(utilisateurDao, sessionManager);
+        AuthService authService = new AuthServiceImpl(
+            utilisateurDao, sessionManager, database, adminRecoveryDao);
         services.setAuthService(authService);
         services.setBilanService(new BilanServiceImpl(venteDao));
         services.setProduitService(new ProduitServiceImpl(produitDao));
@@ -193,6 +201,15 @@ public class App extends Application implements PageNavigator {
     }
 
     private void showMainView() {
+        if (!sessionManager.estConnecte()) {
+            showAuthView();
+            return;
+        }
+        if (sessionManager.estAdmin()
+            && services.getAuthService().getEtatConfigurationAdmin() != AdminSetupState.COMPLETE) {
+            showAuthView();
+            return;
+        }
         try {
             MainController controleur = new MainController(
                 services.getAuthService(), sessionManager, this::showAuthView, this
